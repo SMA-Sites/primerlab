@@ -1,0 +1,2655 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrimerLab</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --ink:#1b2330; --muted:#6b7686; --line:#dfe4ea;
+  --accent:#2b6cb0; --accent2:#e8f0fa;
+  --A:#1f9d4d; --C:#1663c7; --G:#20242b; --T:#d93a3a;
+  --ok:#1f9d4d; --warn:#c77700; --bad:#d93a3a;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:0 16px;display:flex;align-items:center;gap:18px;position:sticky;top:0;z-index:50}
+header h1{font-size:16px;margin:12px 0;letter-spacing:.5px}
+header h1 b{color:var(--accent)}
+nav{display:flex;gap:2px;margin-left:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:14px 14px 11px;font:inherit;cursor:pointer;color:var(--muted)}
+nav button.on{color:var(--accent);border-color:var(--accent);font-weight:600}
+main{padding:16px;max-width:1500px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.panel>h2{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>div{display:flex;flex-direction:column;gap:4px}
+label{font-size:12px;color:var(--muted)}
+input,select,textarea,button{font:inherit}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--line);border-radius:5px;padding:6px 8px;background:#fff;color:var(--ink)}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:12px;width:100%;resize:vertical}
+button.btn{background:var(--accent);color:#fff;border:0;border-radius:5px;padding:7px 14px;cursor:pointer}
+button.btn:hover{filter:brightness(1.08)}
+button.btn.sec{background:#eef1f5;color:var(--ink);border:1px solid var(--line)}
+button.btn.sm{padding:4px 9px;font-size:12px}
+button.btn:disabled{opacity:.45;cursor:default}
+.mono{font-family:ui-monospace,Consolas,monospace}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);position:sticky;top:0;background:#fff;z-index:2}
+tbody tr:hover{background:#f8fafc}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600}
+.pill.ok{background:#e4f6ea;color:#1a7a3c}
+.pill.bad{background:#fdeaea;color:#b32222}
+.pill.warn{background:#fdf2e0;color:#8a5600}
+.pill.info{background:var(--accent2);color:var(--accent)}
+.hint{font-size:12px;color:var(--muted)}
+.drop{border:2px dashed var(--line);border-radius:8px;padding:22px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.hot{border-color:var(--accent);background:var(--accent2)}
+.split{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:1fr}}
+.list{max-height:340px;overflow:auto}
+.list .it{padding:7px 9px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:pointer;font-size:13px}
+.list .it.on{border-color:var(--accent);background:var(--accent2)}
+.seqbox{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre;overflow-x:auto;background:#fbfcfd;border:1px solid var(--line);border-radius:6px;padding:8px}
+.A{color:var(--A)}.C{color:var(--C)}.G{color:var(--G)}.T{color:var(--T)}.N{color:#999}
+.mm{background:#ffe08a;border-radius:2px}
+canvas{display:block;max-width:100%}
+.chrom{border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+.kv b{font-weight:600;color:var(--muted);font-weight:500}
+.tmbig{font-size:30px;font-weight:700;color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:7px;padding:10px;background:#fbfcfd;margin-bottom:10px}
+.card h4{margin:0 0 6px;font-size:13px}
+.primerseq{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all;line-height:1.7}
+.primerseq .up{background:#e9eef5}
+.primerseq .mut{background:#ffd4a3;font-weight:700}
+.primerseq .dn{background:#e2f3e8}
+.flash{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b2330;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:200;opacity:0;transition:opacity .2s}
+.flash.on{opacity:1}
+details summary{cursor:pointer;color:var(--accent);font-size:13px}
+.sticky-actions{display:flex;gap:8px;flex-wrap:wrap}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.aa-chip{display:inline-block;min-width:17px;text-align:center;padding:1px 2px;border-radius:3px;
+  font-family:ui-monospace,Consolas,monospace;font-size:13px;cursor:pointer;border:1px solid transparent}
+.aa-same{background:#f2f4f7;color:#404a58}
+.aa-diff{background:#ffd4a3;color:#8a3b00;font-weight:700;border-color:#e0a564}
+.aa-sil{background:#dff0e4;color:#1a7a3c}
+.aa-nocov{background:#fff;color:#c9ced6}
+.aa-lowq{outline:2px dotted #d93a3a;outline-offset:-2px}
+.aa-row{display:flex;flex-wrap:wrap;gap:2px;align-items:flex-start;line-height:1.9}
+.aa-num{display:inline-block;min-width:46px;text-align:right;color:#99a1ad;font-size:11px;
+  font-family:ui-monospace,Consolas,monospace;padding-right:6px}
+.aa-cell{display:inline-flex;flex-direction:column;align-items:center}
+.aa-cod{font-family:ui-monospace,Consolas,monospace;font-size:9px;color:#8a94a3;letter-spacing:-.5px}
+#tab-inv.drop{outline:3px dashed #2563eb;outline-offset:-10px;background:rgba(37,99,235,.05)}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>PrimerLab</b> &nbsp;·&nbsp; sequenziamento, design primer, inventario</h1>
+  <nav>
+    <button data-tab="seq" class="on">Sequenziamento</button>
+    <button data-tab="design">Design primer</button>
+    <button data-tab="inv">Inventario</button>
+    <button data-tab="tm">Tm</button>
+    <button data-tab="pcr">Protocollo PCR</button>
+    <button data-tab="ref">Sequenze</button>
+  </nav>
+</header>
+<main>
+
+<!-- ================= SEQUENZIAMENTO ================= -->
+<section class="tab on" id="tab-seq">
+  <div class="split">
+    <div>
+      <div class="panel">
+        <h2>File .ab1</h2>
+        <div class="drop" id="ab1drop">Trascina qui i file <b>.ab1</b><br><span class="hint">oppure clicca per sceglierli</span>
+          <input type="file" id="ab1input" multiple accept=".ab1,.abi,.fsa" hidden>
+        </div>
+        <div class="list" id="ab1list" style="margin-top:10px"></div>
+      </div>
+      <div class="panel">
+        <h2>Riferimento</h2>
+        <div class="row" style="margin-bottom:8px">
+          <div style="flex:1">
+            <label>Sequenza salvata</label>
+            <select id="refPick"></select>
+          </div>
+        </div>
+        <div class="kv" id="refInfo"></div>
+        <div class="hint" style="margin-top:8px">Gestisci le sequenze nella scheda <b>Sequenze</b>.</div>
+      </div>
+    </div>
+    <div>
+      <div class="panel" id="seqEmpty">
+        <h2>Come si usa</h2>
+        <ol class="hint" style="line-height:1.8;padding-left:18px">
+          <li>Nella scheda <b>Sequenze</b> incolla il gene o il plasmide di riferimento (FASTA, GenBank o testo semplice) e indica dove inizia il CDS.</li>
+          <li>Qui trascina i file <b>.ab1</b> che ti manda il servizio di sequenziamento.</li>
+          <li>PrimerLab allinea la lettura al riferimento, elenca le mutazioni a livello di DNA e di amminoacido e mostra il cromatogramma nel punto esatto.</li>
+          <li>Da ogni mutazione puoi passare in un clic al <b>design dei primer</b> e alla ricerca nell'<b>inventario</b>.</li>
+        </ol>
+      </div>
+      <div class="panel" id="summaryPanel" style="display:none">
+        <h2>Riepilogo di tutte le letture</h2>
+        <div id="summaryBox"></div>
+        <div class="sticky-actions" style="margin-top:10px">
+          <button class="btn sec sm" id="sumXlsx">Esporta riepilogo .xlsx</button>
+        </div>
+      </div>
+      <div id="seqResult" style="display:none">
+        <div class="panel">
+          <h2>Allineamento</h2>
+          <div class="kv" id="alnInfo"></div>
+        </div>
+        <div class="panel">
+          <h2>Differenze rispetto al riferimento</h2>
+          <div class="toolbar">
+            <label>Qualità minima per fidarsi</label>
+            <input type="number" id="diffQ" value="30" min="0" max="60" style="width:70px">
+            <span class="hint">Q30 = 1 errore su 1000. Sotto questa soglia la differenza finisce fra quelle dubbie.</span>
+          </div>
+          <div id="diffBox"></div>
+        </div>
+        <div class="panel">
+          <h2>Cromatogramma</h2>
+          <div class="toolbar">
+            <button class="btn sec sm" id="chPrev">◀</button>
+            <input type="range" id="chPos" min="0" max="100" value="0" style="flex:1;min-width:200px">
+            <button class="btn sec sm" id="chNext">▶</button>
+            <label>zoom</label><input type="range" id="chZoom" min="6" max="40" value="16" style="width:110px">
+            <span class="hint" id="chLabel"></span>
+          </div>
+          <div class="chrom"><canvas id="chrom" height="230"></canvas></div>
+          <div class="hint" style="margin-top:6px">Riga 1: basi lette. Riga 2: riferimento allineato. Le differenze sono evidenziate.</div>
+        </div>
+        <div class="panel">
+          <h2>Proteina tradotta, tripletta per tripletta</h2>
+          <div class="toolbar">
+            <label><input type="checkbox" id="protCodons"> mostra anche i codoni</label>
+            <label><input type="checkbox" id="protOnlyDiff"> solo i residui diversi</label>
+            <span class="hint">Passa il mouse su un residuo per vedere codone e qualità. Clicca per andare al cromatogramma.</span>
+          </div>
+          <div id="protBox" class="seqbox" style="white-space:normal"></div>
+          <div class="hint" style="margin-top:8px">
+            <span class="aa-chip aa-same">M</span> uguale al riferimento &nbsp;
+            <span class="aa-chip aa-diff">Y</span> amminoacido cambiato &nbsp;
+            <span class="aa-chip aa-sil">S</span> codone cambiato ma stesso amminoacido &nbsp;
+            <span class="aa-chip aa-nocov">·</span> non coperto dalla lettura
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Allineamento testuale</h2>
+          <div class="seqbox" id="alnText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESIGN ================= -->
+<section class="tab" id="tab-design">
+  <div class="panel">
+    <h2>Parametri</h2>
+    <div class="row">
+      <div style="min-width:240px">
+        <label>Sequenza di riferimento</label>
+        <select id="dRef"></select>
+      </div>
+      <div>
+        <label>Tm obiettivo (°C)</label>
+        <input type="number" id="dTm" value="60" step="0.5" style="width:90px">
+      </div>
+      <div>
+        <label>Sovrapposizione / blocco fisso (nt)</label>
+        <input type="number" id="dOverlap" value="15" step="3" style="width:110px">
+      </div>
+      <div>
+        <label>Regola</label>
+        <select id="dRule">
+          <option value="A">A — blocco fisso a monte, estensione a valle (come i tuoi file)</option>
+          <option value="B">B — estensione a monte fino a Tm, blocco fisso a valle</option>
+        </select>
+      </div>
+      <div>
+        <label>Lunghezza max primer</label>
+        <input type="number" id="dMax" value="60" style="width:90px">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <label style="font-size:13px"><input type="checkbox" id="dUseObs" checked> usa i codoni visti nei sequenziamenti</label>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div style="flex:1;min-width:320px">
+        <label>Mutazioni — una per riga. Es. <span class="mono">L20x</span> (saturazione NNK), <span class="mono">L20Y</span>, <span class="mono">L20Y+N21D</span>, <span class="mono">20:GTG</span></label>
+        <textarea id="dMuts" rows="4" placeholder="L20x&#10;S18P&#10;L20Y+N21D"></textarea>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="dGo">Progetta primer</button>
+      <button class="btn sec" id="dClear">Pulisci</button>
+      <span class="hint" id="dStatus"></span>
+    </div>
+  </div>
+  <div class="panel" id="dOutPanel" style="display:none">
+    <h2>Primer progettati</h2>
+    <div id="dOut"></div>
+  </div>
+  <div class="panel">
+    <h2>Combinatoria dai sequenziamenti</h2>
+    <div class="hint" style="margin-bottom:10px">
+      Carica nella scheda <b>Sequenziamento</b> i .ab1 dei mutanti che ti interessano, scegli qui il <b>plasmide madre</b>
+      (la cui mutazione resta in tutte le varianti) e ti costruisco i primer per il doppio mutante, il triplo, e così via
+      fino a quello con tutte le mutazioni insieme. I codoni usati sono quelli realmente letti nei sequenziamenti.
+    </div>
+    <div class="row">
+      <div style="min-width:260px"><label>Plasmide madre</label><select id="cbMother"></select></div>
+      <div><label title="Distanza fra la prima e l'ultima mutazione del gruppo">Un solo primer se distano fino a</label>
+        <input type="number" id="cbCluster" value="8" min="1" max="12" style="width:70px"> <span class="hint">residui</span></div>
+      <div><label>Mutazioni per variante, al massimo</label><input type="number" id="cbMax" value="4" min="1" max="10" style="width:70px"></div>
+      <div><label>Qualità minima</label><input type="number" id="cbQ" value="30" style="width:70px"></div>
+      <div><label>&nbsp;</label><label style="font-size:13px"><input type="checkbox" id="cbSilent"> includi i cambi silenti</label></div>
+      <div><label>&nbsp;</label><button class="btn sec sm" id="cbScan">Rileggi le mutazioni</button></div>
+    </div>
+    <div id="cbPool" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="cbGo">Genera le combinazioni</button>
+      <span class="hint" id="cbStatus"></span>
+    </div>
+    <div id="cbOut" style="margin-top:12px"></div>
+  </div>
+  <div class="panel">
+    <h2>Lista d'ordine</h2>
+    <div id="orderBox"></div>
+    <div class="sticky-actions" style="margin-top:10px">
+      <button class="btn sec sm" id="ordXlsx">Esporta .xlsx</button>
+      <button class="btn sec sm" id="ordCsv">Esporta .csv (formato IDT)</button>
+      <button class="btn sec sm" id="ordToInv">Segna come ordinati → inventario</button>
+      <button class="btn sec sm" id="ordClear">Svuota</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INVENTARIO ================= -->
+<section class="tab" id="tab-inv">
+  <div class="panel">
+    <h2>Inventario primer</h2>
+    <div class="row">
+      <div style="flex:1;min-width:260px">
+        <label>Cerca — nome, sequenza, posizione (es. <span class="mono">20</span>), file, note</label>
+        <input type="text" id="invQ" placeholder="L20x   /   GGTGCTCAGATCCATCA   /   20   /   Round 1">
+      </div>
+      <div>
+        <label>Verso</label>
+        <select id="invDir"><option value="">tutti</option><option value="F">forward</option><option value="R">reverse</option></select>
+      </div>
+      <div>
+        <label>Stato</label>
+        <select id="invSt"><option value="">tutti</option><option value="disponibile">disponibile</option><option value="ordinato">ordinato</option><option value="esaurito">esaurito</option></select>
+      </div>
+      <div><label>&nbsp;</label><button class="btn sm" id="invAdd">+ Nuovo primer</button></div>
+      <div><label>&nbsp;</label><button class="btn sec sm" id="invImport">Importa .xlsx / .csv</button>
+        <input type="file" id="invFile" multiple accept=".xlsx,.csv" hidden></div>
+      <div><label>&nbsp;</label><button class="btn sec sm" id="invExport">Esporta .xlsx</button></div>
+      <div><label>&nbsp;</label><button class="btn sec sm" id="invUndo" style="display:none">Annulla ultimo import</button></div>
+      <div><label>&nbsp;</label><button class="btn sec sm" id="invSeed">Ricarica i 163 di partenza</button></div>
+    </div>
+    <div class="hint" style="margin-top:8px" id="invCount"></div>
+    <div class="hint">Puoi anche trascinare qui i file .xlsx o .csv con i primer da aggiungere.</div>
+    <div id="syncRow" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <b style="font-size:13px">Inventario condiviso</b>
+      <button class="btn sec sm" id="syncPick">Collega un Excel esistente</button>
+      <button class="btn sec sm" id="syncNew">Crea il file condiviso</button>
+      <button class="btn sec sm" id="syncNow" style="display:none">Sincronizza adesso</button>
+      <button class="btn sec sm" id="syncOff" style="display:none">Scollega</button>
+      <span class="hint" id="syncMsg"></span>
+    </div>
+  </div>
+  <div class="panel">
+    <div style="max-height:640px;overflow:auto">
+      <table id="invTable">
+        <thead><tr>
+          <th>Nome</th><th>Sequenza</th><th class="num">nt</th><th class="num">Tm</th><th class="num">%GC</th>
+          <th>Stato</th><th>Posizione</th><th>Origine</th><th>Note</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TM ================= -->
+<section class="tab" id="tab-tm">
+  <div class="panel">
+    <h2>Calcolatore Tm — stesso algoritmo di tmcalculator.neb.com</h2>
+    <div class="row">
+      <div><label>Polimerasi</label><select id="tmProd"></select></div>
+      <div><label>[primer] nM</label><input type="number" id="tmCt" value="500" style="width:100px"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div style="flex:1;min-width:280px"><label>Primer 1</label><input type="text" class="mono" id="tmP1" placeholder="ATGGATCTGAGCACC..."></div>
+      <div style="flex:1;min-width:280px"><label>Primer 2</label><input type="text" class="mono" id="tmP2" placeholder="facoltativo"></div>
+    </div>
+    <div class="row" style="margin-top:14px;align-items:center;gap:30px">
+      <div><label>Primer 1</label><div class="tmbig" id="tmO1">—</div><div class="hint" id="tmD1"></div></div>
+      <div><label>Primer 2</label><div class="tmbig" id="tmO2">—</div><div class="hint" id="tmD2"></div></div>
+      <div><label>Annealing consigliato</label><div class="tmbig" id="tmOta">—</div><div class="hint" id="tmDta"></div></div>
+    </div>
+    <div class="hint" style="margin-top:10px">Nearest-neighbour SantaLucia 1998 + correzione salina di Owczarzy. Buffer e regola di annealing presi dai dati di NEB. Basi degenerate (N, K, R…) vengono espanse e viene mostrato l'intervallo di Tm.</div>
+  </div>
+</section>
+
+<!-- ================= PCR ================= -->
+<section class="tab" id="tab-pcr">
+  <div class="panel">
+    <h2>Master mix</h2>
+    <div class="row">
+      <div><label>Reazioni</label><input type="number" id="pcrN" value="8" min="1" style="width:80px"></div>
+      <div><label>Eccesso %</label><input type="number" id="pcrX" value="10" style="width:80px"></div>
+      <div><label>Protocollo</label><select id="pcrKind">
+        <option value="frag">1a — Fragment PCR (50 µL)</option>
+        <option value="asm">1b — Assembly PCR (30 µL)</option>
+        <option value="amp">1c — Amplification PCR (+20 µL)</option>
+      </select></div>
+    </div>
+    <div id="pcrOut" style="margin-top:12px"></div>
+  </div>
+  <div class="panel">
+    <h2>Programmi del termociclatore</h2>
+    <div id="pcrProg"></div>
+  </div>
+  <div class="panel">
+    <h2>Risospensione primer da IDT</h2>
+    <div class="row">
+      <div><label>nmol sulla provetta</label><input type="number" id="nmol" value="23.4" step="0.1" style="width:110px"></div>
+      <div class="hint" style="align-self:center" id="nmolOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEQUENZE ================= -->
+<section class="tab" id="tab-ref">
+  <div class="split">
+    <div class="panel">
+      <h2>Sequenze salvate</h2>
+      <div class="list" id="refList"></div>
+      <button class="btn sm" id="refNew" style="margin-top:8px">+ Nuova sequenza</button>
+    </div>
+    <div class="panel">
+      <h2>Modifica</h2>
+      <div class="hint" style="margin-bottom:10px">
+        Il <b>CDS</b> (CoDing Sequence) è il tratto di DNA che viene davvero tradotto in proteina: va dall'ATG iniziale
+        al codone di stop. Serve per sapere dove cominciano le triplette, e quindi per numerare i residui allo stesso modo
+        dei vostri primer (S18, L20, V202…). Se incolli solo il gene, l'inizio è 1. Se incolli il plasmide con pezzi di vettore
+        attorno, premi <b>Trova ORF più lungo</b> e lo imposta da solo.
+      </div>
+      <div class="row">
+        <div style="flex:1;min-width:220px"><label>Nome</label><input type="text" id="refName"></div>
+        <div><label title="CDS = CoDing Sequence, il tratto tradotto in proteina">Inizio CDS (posizione della A di ATG)</label><input type="number" id="refCds" value="1" style="width:190px"></div>
+        <div><label>&nbsp;</label><button class="btn sec sm" id="refFindOrf">Trova ORF più lungo</button></div>
+        <div><label>&nbsp;</label><button class="btn sec sm" id="refLoadFile">Carica file</button>
+          <input type="file" id="refFile" accept=".fa,.fasta,.seq,.txt,.gb,.gbk,.genbank" hidden></div>
+      </div>
+      <div style="margin-top:10px">
+        <label>Sequenza (FASTA, GenBank o solo lettere)</label>
+        <textarea id="refSeq" rows="12"></textarea>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="refSave">Salva</button>
+        <button class="btn sec" id="refDel">Elimina</button>
+        <span class="hint" id="refStat"></span>
+      </div>
+      <div class="kv" style="margin-top:12px" id="refPreview"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="flash" id="flash"></div>
+<script>
+/* =========================================================================
+   PrimerLab — tutto offline, nessuna dipendenza esterna.
+   ========================================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let flashT;
+function flash(msg){const f=$('#flash');f.textContent=msg;f.classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>f.classList.remove('on'),2200);}
+
+/* ---------- storage ---------- */
+const DB = {
+  get(k,d){ try{const v=localStorage.getItem('primerlab.'+k); return v?JSON.parse(v):d;}catch(e){return d;} },
+  set(k,v){ localStorage.setItem('primerlab.'+k, JSON.stringify(v)); }
+};
+
+/* =========================================================================
+   1. Tm — port fedele del calcolatore NEB (NEB_tmelt, metodo 4)
+   ========================================================================= */
+const dHSa={aa:-7.9,tt:-7.9,at:-7.2,ta:-7.2,ca:-8.5,tg:-8.5,gt:-8.4,ac:-8.4,ct:-7.8,ag:-7.8,ga:-8.2,tc:-8.2,cg:-10.6,gc:-9.8,gg:-8,cc:-8};
+const dSSa={aa:-22.2,tt:-22.2,at:-20.4,ta:-21.3,ca:-22.7,tg:-22.7,gt:-22.4,ac:-22.4,ct:-21,ag:-21,ga:-22.2,tc:-22.2,cg:-27.2,gc:-24.4,gg:-19.9,cc:-19.9};
+const R_GAS = 1.987;
+const COMPL = {A:'T',C:'G',G:'C',T:'A',U:'A',N:'N',R:'Y',Y:'R',S:'S',W:'W',K:'M',M:'K',B:'V',V:'B',D:'H',H:'D','-':'-'};
+function rc(s){let o='';for(let i=s.length-1;i>=0;i--)o+=COMPL[s[i]]||'N';return o;}
+const IUPAC={A:'A',C:'C',G:'G',T:'T',U:'T',R:'AG',Y:'CT',S:'CG',W:'AT',K:'GT',M:'AC',B:'CGT',D:'AGT',H:'ACT',V:'ACG',N:'ACGT'};
+
+// buffer monovalente (mM) per prodotto, dai dati ufficiali di NEB
+const NEB_BUFFERS={standard_taq:55,thermopol:40,hemo_klentaq:70,crimson_taq:55,longamp:100,multiplex:90,
+  phusion_hf:222,phusion_gc:222,onetaq_gc:80,onetaq_std:54,phusionflex_hf:222,phusionflex_gc:222,
+  longamphs:100,q5:150,q5mm:150,q5u:170,q5bd:150};
+const NEB_PRODUCTS=[
+  {id:'q5-0', name:'Q5 High-Fidelity DNA Polymerase', buffer:'q5',  group:'Q5',           ct:500},
+  {id:'q5-1', name:'Q5 High-Fidelity 2X Master Mix',  buffer:'q5mm',group:'Q5',           ct:500},
+  {id:'q5hs-0',name:'Q5 Hot Start High-Fidelity',     buffer:'q5',  group:'Q5 Hot Start', ct:500},
+  {id:'q5u-0',name:'Q5U Hot Start',                   buffer:'q5u', group:'Q5U Hot Start',ct:500},
+  {id:'phusion-0',name:'Phusion High-Fidelity',       buffer:'phusion_hf',group:'Phusion',ct:500},
+  {id:'taq-0',name:'Taq DNA Polymerase',              buffer:'standard_taq',group:'Taq DNA Polymerase',ct:200},
+  {id:'onetaq-0',name:'OneTaq',                       buffer:'onetaq_std',group:'OneTaq', ct:200},
+  {id:'vent-0',name:'Vent',                           buffer:'thermopol',group:'Vent',    ct:400},
+];
+
+/** Tm di una sequenza non degenerata. ct in µM, sali in mM. */
+function nebTmOne(seq,{ct=0.5,monosalt=150,disalt=0,dmso=0}={}){
+  const w=seq.toLowerCase().replace(/\s/g,'').replace(/u/g,'t');
+  if(w.length<2) return NaN;
+  const sym = w===rc(w.toUpperCase()).toLowerCase();
+  let gc=0,at=0;
+  for(const c of w){ if(c==='g'||c==='c')gc++; else if(c==='a'||c==='t')at++; }
+  if(gc+at!==w.length) return NaN;
+  const fgc=gc/(at+gc), saltc=monosalt/1000, disaltc=disalt/1000;
+  let sc_ow, t=3.92, n=1.42, r8=8.31;
+  const e = saltc>0 ? Math.sqrt(disaltc)/saltc : -1;
+  if(e>=0 && e<0.22){
+    const L=Math.log(saltc);
+    sc_ow = 1e-5*(4.29*fgc-3.95)*L + 94e-7*L*L;
+  }else{
+    if(e>=0.22 && e<6){
+      const L=Math.log(saltc);
+      t=3.92*(0.843-0.352*Math.sqrt(saltc)*L);
+      n=1.42*(1.279-0.00403*L-0.00803*L*L);
+      r8=8.31*(0.486-0.258*L+0.00525*L*L*L);
+    }
+    const M=Math.log(disaltc);
+    sc_ow = 1e-5*(t + -0.911*M + fgc*(6.26+n*M) + 0.5/(w.length-1)*(52.5*M-48.2+r8*M*M));
+  }
+  let dS=0,dH=0,a=0,s=0;
+  const u = sym ? -1.4 : 0;
+  const c0=w[0], cN=w[w.length-1];
+  if(c0==='a'||c0==='t'){a+=4.1;s+=2300;} if(cN==='a'||cN==='t'){a+=4.1;s+=2300;}
+  if(c0==='g'||c0==='c'){a+=-2.8;s+=100;} if(cN==='g'||cN==='c'){a+=-2.8;s+=100;}
+  for(let k=0;k<w.length-1;k++){const p=w.slice(k,k+2); dS+=dSSa[p]; dH+=dHSa[p];}
+  dH*=1000;
+  let tmK=(dH+s)/(a+u+dS+R_GAS*Math.log(ct*1e-6));
+  tmK = 1/(1/tmK + sc_ow);
+  return tmK-273.15-0.6*dmso;
+}
+
+/** Espande basi degenerate (max 3 posizioni, come NEB) e restituisce {min,max,mean,n}. */
+function nebTm(seq,opts={}){
+  const s=(seq||'').toUpperCase().replace(/[^A-Z]/g,'');
+  if(s.length<2) return null;
+  const amb=[];
+  for(let i=0;i<s.length;i++) if(!'ACGT'.includes(s[i])) amb.push(i);
+  if(amb.length===0){const t=nebTmOne(s,opts); return isNaN(t)?null:{min:t,max:t,mean:t,n:1,amb:0};}
+  if(amb.length>6) return {min:NaN,max:NaN,mean:NaN,n:0,amb:amb.length,tooMany:true};
+  let variants=[''];
+  for(let i=0;i<s.length;i++){
+    const opt=IUPAC[s[i]]||'ACGT';
+    if(opt.length===1){ variants=variants.map(v=>v+opt); }
+    else { const nv=[]; for(const v of variants) for(const c of opt) nv.push(v+c); variants=nv; }
+    if(variants.length>4096) return {min:NaN,max:NaN,mean:NaN,n:0,amb:amb.length,tooMany:true};
+  }
+  let mn=Infinity,mx=-Infinity,sum=0;
+  for(const v of variants){const t=nebTmOne(v,opts); if(isNaN(t))continue; mn=Math.min(mn,t);mx=Math.max(mx,t);sum+=t;}
+  return {min:mn,max:mx,mean:sum/variants.length,n:variants.length,amb:amb.length};
+}
+
+/** Ta consigliata secondo la tabella NEB. */
+function nebTa(group,id,tm1,tm2,len1,len2){
+  const minLen=Math.min(len1,len2), lo=Math.min(tm1,tm2);
+  let a=lo; id=(id||'').toLowerCase();
+  switch(group){
+    case 'Taq DNA Polymerase': case 'Hemo KlenTaq': case 'OneTaq': case 'OneTaq Hot Start':
+    case 'EpiMark Hot Start': case 'Hot Start Taq': if(minLen>7)a=lo-5; if(a>68)a=68; break;
+    case 'LongAmp Taq': case 'LongAmp Hot Start Taq': if(minLen>7)a=lo-5; if(a>65)a=65; break;
+    case 'Vent': case 'Deep Vent': if(minLen>20)a=lo-2; if(a>72)a=72; break;
+    case 'Phusion': case 'Phusion Hot Start Flex': a=0.93*lo+7.5; if(a>72)a=72; break;
+    case 'Q5U Hot Start': if(minLen>7)a=lo+2; if(a>72)a=72; break;
+    case 'Q5': case 'Q5 Hot Start': case 'Q5 Blood Direct': if(minLen>7)a=lo+1; if(a>72)a=72; break;
+    default: a=lo;
+  }
+  return Math.round(a*10)/10;
+}
+function gcPct(s){const u=s.toUpperCase();let g=0,n=0;for(const c of u){if('GC'.includes(c))g++; if('ACGT'.includes(c))n++;}return n?Math.round(100*g/n):0;}
+
+/* =========================================================================
+   2. Codici genetici
+   ========================================================================= */
+const CODON={TTT:'F',TTC:'F',TTA:'L',TTG:'L',CTT:'L',CTC:'L',CTA:'L',CTG:'L',ATT:'I',ATC:'I',ATA:'I',ATG:'M',
+GTT:'V',GTC:'V',GTA:'V',GTG:'V',TCT:'S',TCC:'S',TCA:'S',TCG:'S',CCT:'P',CCC:'P',CCA:'P',CCG:'P',
+ACT:'T',ACC:'T',ACA:'T',ACG:'T',GCT:'A',GCC:'A',GCA:'A',GCG:'A',TAT:'Y',TAC:'Y',TAA:'*',TAG:'*',
+CAT:'H',CAC:'H',CAA:'Q',CAG:'Q',AAT:'N',AAC:'N',AAA:'K',AAG:'K',GAT:'D',GAC:'D',GAA:'E',GAG:'E',
+TGT:'C',TGC:'C',TGA:'*',TGG:'W',CGT:'R',CGC:'R',CGA:'R',CGG:'R',AGT:'S',AGC:'S',AGA:'R',AGG:'R',
+GGT:'G',GGC:'G',GGA:'G',GGG:'G'};
+// codoni preferiti per E. coli ad alta espressione (coerenti con i geni del gruppo)
+const ECOLI={A:'GCG',R:'CGT',N:'AAC',D:'GAT',C:'TGC',Q:'CAG',E:'GAA',G:'GGC',H:'CAC',I:'ATC',
+L:'CTG',K:'AAA',M:'ATG',F:'TTC',P:'CCG',S:'AGC',T:'ACC',W:'TGG',Y:'TAT',V:'GTG','*':'TAA'};
+const AA3={A:'Ala',R:'Arg',N:'Asn',D:'Asp',C:'Cys',Q:'Gln',E:'Glu',G:'Gly',H:'His',I:'Ile',L:'Leu',
+K:'Lys',M:'Met',F:'Phe',P:'Pro',S:'Ser',T:'Thr',W:'Trp',Y:'Tyr',V:'Val','*':'Stop'};
+function translate(dna){let p='';for(let i=0;i+2<dna.length;i+=3){const c=dna.slice(i,i+3).toUpperCase();p+=CODON[c]||'X';}return p;}
+
+/* =========================================================================
+   3. Parser ABIF (.ab1)
+   ========================================================================= */
+function parseAB1(buf){
+  const dv=new DataView(buf);
+  const sig=String.fromCharCode(dv.getUint8(0),dv.getUint8(1),dv.getUint8(2),dv.getUint8(3));
+  if(sig!=='ABIF') throw new Error('Non sembra un file ABIF (.ab1).');
+  function entry(off){
+    return {
+      name:String.fromCharCode(dv.getUint8(off),dv.getUint8(off+1),dv.getUint8(off+2),dv.getUint8(off+3)),
+      number:dv.getInt32(off+4), etype:dv.getInt16(off+8), esize:dv.getInt16(off+10),
+      nelem:dv.getInt32(off+12), dsize:dv.getInt32(off+16), doff:dv.getInt32(off+20), eoff:off+20
+    };
+  }
+  const root=entry(6);
+  const dir={};
+  for(let i=0;i<root.nelem;i++){
+    const e=entry(root.doff+i*28);
+    dir[e.name+'.'+e.number]=e;
+  }
+  function read(e){
+    if(!e) return null;
+    const base = e.dsize<=4 ? e.eoff : e.doff;
+    const n=e.nelem;
+    switch(e.etype){
+      case 1: {const a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=dv.getUint8(base+i);return a;}
+      case 2: {let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(dv.getUint8(base+i));return s;}
+      case 3: {const a=new Uint16Array(n);for(let i=0;i<n;i++)a[i]=dv.getUint16(base+i*2);return a;}
+      case 4: {const a=new Int16Array(n);for(let i=0;i<n;i++)a[i]=dv.getInt16(base+i*2);return a;}
+      case 5: {const a=new Int32Array(n);for(let i=0;i<n;i++)a[i]=dv.getInt32(base+i*4);return a;}
+      case 7: {const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=dv.getFloat32(base+i*4);return a;}
+      case 18:{const len=dv.getUint8(base);let s='';for(let i=0;i<len;i++)s+=String.fromCharCode(dv.getUint8(base+1+i));return s;}
+      case 19:{let s='';for(let i=0;i<n-1;i++)s+=String.fromCharCode(dv.getUint8(base+i));return s;}
+      default:{const a=new Uint8Array(e.dsize);for(let i=0;i<e.dsize;i++)a[i]=dv.getUint8(base+i);return a;}
+    }
+  }
+  const order = (read(dir['FWO_.1'])||'GATC').toUpperCase();
+  const bases = (read(dir['PBAS.2'])||read(dir['PBAS.1'])||'').toUpperCase().replace(/[^ACGTN]/g,'N');
+  const locs  = read(dir['PLOC.2'])||read(dir['PLOC.1']);
+  const qualA = read(dir['PCON.2'])||read(dir['PCON.1']);
+  const qual  = qualA ? (typeof qualA==='string' ? Uint8Array.from([...qualA].map(c=>c.charCodeAt(0))) : qualA) : null;
+  const traces={};
+  [9,10,11,12].forEach((num,i)=>{ const d=read(dir['DATA.'+num]); if(d) traces[order[i]]=d; });
+  if(!bases) throw new Error('Il file non contiene basi chiamate (PBAS).');
+  return {
+    sample: read(dir['SMPL.1'])||'',
+    bases, qual,
+    locs: locs? Array.from(locs):null,
+    traces, order,
+    runName: read(dir['RunN.1'])||''
+  };
+}
+/** Versione reverse-complement di una lettura (per quando allinea sul filamento opposto). */
+function rcRead(r){
+  const n=r.bases.length;
+  const traceLen = Object.values(r.traces)[0] ? Object.values(r.traces)[0].length : 0;
+  const tr={};
+  for(const k of Object.keys(r.traces)){
+    const src=r.traces[k], dst=new Int32Array(src.length);
+    for(let i=0;i<src.length;i++) dst[i]=src[src.length-1-i];
+    tr[COMPL[k]||k]=dst;
+  }
+  return {
+    sample:r.sample, runName:r.runName, order:r.order,
+    bases: rc(r.bases),
+    qual: r.qual? Uint8Array.from([...r.qual].reverse()) : null,
+    locs: r.locs? r.locs.map(p=>traceLen-1-p).reverse() : null,
+    traces: tr, reversed:true
+  };
+}
+
+/* =========================================================================
+   4. Allineamento (Smith–Waterman locale, con seeding)
+   ========================================================================= */
+function qualityTrim(read,minQ=20,win=10){
+  if(!read.qual) return {start:0,end:read.bases.length};
+  const q=read.qual,n=q.length;
+  let s=0,e=n;
+  for(let i=0;i+win<=n;i++){let m=0;for(let k=0;k<win;k++)m+=q[i+k];if(m/win>=minQ){s=i;break;}}
+  for(let i=n-win;i>=0;i--){let m=0;for(let k=0;k<win;k++)m+=q[i+k];if(m/win>=minQ){e=i+win;break;}}
+  if(e-s<40) return {start:0,end:n};
+  return {start:s,end:e};
+}
+function seedDiagonal(ref,read,k=12){
+  const idx=new Map();
+  for(let i=0;i+k<=ref.length;i++){
+    const key=ref.substr(i,k);
+    if(key.includes('N'))continue;
+    let a=idx.get(key); if(!a){a=[];idx.set(key,a);}
+    if(a.length<40)a.push(i);
+  }
+  const votes=new Map();
+  for(let j=0;j+k<=read.length;j+=3){
+    const key=read.substr(j,k);
+    const hits=idx.get(key); if(!hits)continue;
+    for(const i of hits){const d=i-j; votes.set(d,(votes.get(d)||0)+1);}
+  }
+  let best=null,bv=0;
+  for(const [d,v] of votes) if(v>bv){bv=v;best=d;}
+  return {diag:best,score:bv};
+}
+const SW_MATCH=2, SW_MISS=-4, SW_GAP=-6;
+function smithWaterman(ref,read){
+  const m=ref.length,n=read.length;
+  const prev=new Int32Array(m+1), cur=new Int32Array(m+1);
+  const tb=new Uint8Array((n+1)*(m+1)); // 0 stop 1 diag 2 up(gap in ref) 3 left(gap in read)
+  let bi=0,bj=0,bs=0;
+  for(let i=1;i<=n;i++){
+    cur[0]=0;
+    const ri=read[i-1];
+    for(let j=1;j<=m;j++){
+      const sc=prev[j-1]+((ri===ref[j-1]&&ri!=='N')?SW_MATCH:SW_MISS);
+      const up=prev[j]+SW_GAP, left=cur[j-1]+SW_GAP;
+      let v=0,d=0;
+      if(sc>v){v=sc;d=1;}
+      if(up>v){v=up;d=2;}
+      if(left>v){v=left;d=3;}
+      cur[j]=v; tb[i*(m+1)+j]=d;
+      if(v>bs){bs=v;bi=i;bj=j;}
+    }
+    prev.set(cur);
+  }
+  // traceback
+  let i=bi,j=bj,ar='',aq='';
+  while(i>0&&j>0){
+    const d=tb[i*(m+1)+j];
+    if(d===0)break;
+    if(d===1){ar=ref[j-1]+ar;aq=read[i-1]+aq;i--;j--;}
+    else if(d===2){ar='-'+ar;aq=read[i-1]+aq;i--;}
+    else {ar=ref[j-1]+ar;aq='-'+aq;j--;}
+  }
+  return {score:bs, refStart:j, refEnd:bj, readStart:i, readEnd:bi, alnRef:ar, alnRead:aq};
+}
+/** Allinea una lettura .ab1 al riferimento, provando entrambi i filamenti. */
+function alignRead(refSeq, read){
+  const trim=qualityTrim(read);
+  const out=[];
+  for(const [strand,r] of [['+',read],['-',rcRead(read)]]){
+    const t = strand==='+' ? trim : {start:read.bases.length-trim.end, end:read.bases.length-trim.start};
+    const sub=r.bases.slice(t.start,t.end);
+    if(sub.length<30) continue;
+    const seed=seedDiagonal(refSeq,sub);
+    let win={from:0,to:refSeq.length};
+    if(seed.diag!==null && seed.score>=3){
+      win={from:Math.max(0,seed.diag-250), to:Math.min(refSeq.length, seed.diag+sub.length+250)};
+    }
+    const refWin=refSeq.slice(win.from,win.to);
+    const a=smithWaterman(refWin,sub);
+    out.push({strand,read:r,trim:t,win,aln:a,score:a.score});
+  }
+  if(!out.length) return null;
+  out.sort((x,y)=>y.score-x.score);
+  const best=out[0];
+  best.refStart = best.win.from + best.aln.refStart;   // 0-based, inclusivo
+  best.refEnd   = best.win.from + best.aln.refEnd;     // esclusivo
+  best.readStart= best.trim.start + best.aln.readStart;
+  best.readEnd  = best.trim.start + best.aln.readEnd;
+  // identità
+  let id=0,tot=0;
+  for(let i=0;i<best.aln.alnRef.length;i++){
+    if(best.aln.alnRef[i]!=='-'&&best.aln.alnRead[i]!=='-'){tot++; if(best.aln.alnRef[i]===best.aln.alnRead[i])id++;}
+  }
+  best.identity = tot? id/tot : 0;
+  best.alnLen = best.aln.alnRef.length;
+  return best;
+}
+/** Elenca le differenze, con effetto sulla proteina. */
+function callDifferences(refSeq, cdsStart /*0-based*/, al){
+  const diffs=[];
+  const {alnRef,alnRead}=al.aln;
+  let rp=al.refStart;              // posizione nel riferimento (0-based)
+  let qp=al.readStart;             // indice base nella lettura (orientata come l'allineamento)
+  const q = al.read.qual;
+  // sequenza osservata sul riferimento (per ricostruire i codoni)
+  const obs = refSeq.split('');
+  for(let i=0;i<alnRef.length;i++){
+    const a=alnRef[i], b=alnRead[i];
+    if(a!=='-'&&b!=='-'){
+      if(a!==b) diffs.push({type:'sub',ref:a,read:b,pos:rp,qpos:qp,q:q?q[qp]:null});
+      obs[rp]=b; rp++; qp++;
+    } else if(a==='-'){ // inserzione nella lettura
+      diffs.push({type:'ins',ref:'-',read:b,pos:rp,qpos:qp,q:q?q[qp]:null}); qp++;
+    } else {            // delezione
+      diffs.push({type:'del',ref:a,read:'-',pos:rp,qpos:qp,q:null}); obs[rp]='-'; rp++;
+    }
+  }
+  const obsSeq=obs.join('');
+  // fine del CDS = primo codone di stop; oltre si è nel vettore e non ha senso parlare di residui
+  let cdsEnd=refSeq.length;
+  if(cdsStart!==null){
+    for(let i=cdsStart;i+2<refSeq.length;i+=3){
+      const c=refSeq.slice(i,i+3).toUpperCase();
+      if(c==='TAA'||c==='TAG'||c==='TGA'){cdsEnd=i+3;break;}
+    }
+  }
+  // raggruppa le sostituzioni per codone
+  const byCodon=new Map();
+  for(const d of diffs){
+    if(d.type!=='sub') { d.codon=null; continue; }
+    if(cdsStart===null || d.pos<cdsStart || d.pos>=cdsEnd) continue;
+    const ci=Math.floor((d.pos-cdsStart)/3);
+    if(!byCodon.has(ci)) byCodon.set(ci,[]);
+    byCodon.get(ci).push(d);
+  }
+  const prot=[];
+  for(const [ci,ds] of byCodon){
+    const s=cdsStart+ci*3;
+    const refCod=refSeq.slice(s,s+3).toUpperCase();
+    const obsCod=obsSeq.slice(s,s+3).toUpperCase();
+    if(refCod.length<3) continue;
+    const refAA=CODON[refCod]||'X', obsAA=obsCod.includes('-')?'?':(CODON[obsCod]||'X');
+    const label = refAA===obsAA ? `${refAA}${ci+1}${obsAA} (silente)` : `${refAA}${ci+1}${obsAA}`;
+    prot.push({res:ci+1, refAA, obsAA, refCod, obsCod, silent:refAA===obsAA, label,
+      minQ: Math.min(...ds.map(d=>d.q==null?99:d.q)), nt:ds});
+    ds.forEach(d=>d.codon=ci+1);
+  }
+  prot.sort((a,b)=>a.res-b.res);
+  return {diffs, prot, obsSeq, cdsEnd};
+}
+
+/* =========================================================================
+   5. Design dei primer
+   ========================================================================= */
+/**
+ * Regola A (come nei file del gruppo): F = [blocco fisso a monte] + [codone mutato] + [estensione a valle fino a Tm]
+ *                                      R = reverse complement della regione a monte, estesa fino a Tm
+ * Regola B (descrizione testuale):     F = [estensione a monte fino a Tm] + [codone mutato] + [blocco fisso a valle]
+ */
+function designPrimers(refSeq, cdsStart, targets, opt){
+  const {rule='A', tmTarget=60, block=15, maxLen=60, tmOpt} = opt;
+  const first = targets[0], last = targets[targets.length-1];
+  const startNt = cdsStart + (first.res-1)*3;              // inizio del primo codone mutato
+  const endNt   = cdsStart + (last.res-1)*3 + 3;           // fine dell'ultimo codone mutato (esclusivo)
+  if(startNt<0 || endNt>refSeq.length) return {error:'La posizione richiesta esce dalla sequenza di riferimento.'};
+  // blocco centrale: dal primo all'ultimo codone mutato, con i codoni intermedi presi dal riferimento
+  let core='';
+  for(let r=first.res;r<=last.res;r++){
+    const t=targets.find(x=>x.res===r);
+    core += t ? t.codon : refSeq.slice(cdsStart+(r-1)*3, cdsStart+(r-1)*3+3).toUpperCase();
+  }
+  const tmOf = s => { const t=nebTm(s,tmOpt); return t ? (t.tooMany?NaN:t.mean) : NaN; };
+  const MINARM = 8;
+  /**
+   * Sceglie la lunghezza del braccio il cui Tm è più vicino all'obiettivo.
+   * È il criterio che riproduce esattamente i primer già ordinati dal gruppo:
+   * p.es. per Y24x_R vince il 13-mero a 59.1 °C perché il 14-mero salta a 63.1 °C.
+   * `grow(L)` restituisce la sequenza del braccio di lunghezza L, o null se non è possibile.
+   */
+  function bestArm(grow, cap){
+    let best=null; const all=[];
+    for(let L=MINARM; L<=cap; L++){
+      const s=grow(L); if(s===null||s.length<L) break;
+      const tm=tmOf(s); if(isNaN(tm)) continue;
+      all.push({L,seq:s,tm});
+      const d=Math.abs(tm-tmTarget);
+      if(!best || d<best.d) best={L,seq:s,tm,d};
+      if(tm>tmTarget+8) break;          // oltre questo punto ci si allontana soltanto
+    }
+    if(best) best.alts = all.filter(x=>Math.abs(x.L-best.L)<=2 && x.L!==best.L);
+    return best;
+  }
+
+  let fwd, up, dn, armAlts=[];
+  if(rule==='A'){
+    const upLen = Math.min(block, startNt);
+    up = refSeq.slice(startNt-upLen, startNt).toUpperCase();
+    const capD = Math.min(maxLen-upLen-core.length, refSeq.length-endNt);
+    const b = bestArm(L => L<=refSeq.length-endNt ? refSeq.slice(endNt,endNt+L).toUpperCase() : null, capD);
+    dn = b ? b.seq : refSeq.slice(endNt, endNt+Math.min(15,capD)).toUpperCase();
+    if(b) armAlts = b.alts.map(x=>({len:x.L, tm:x.tm, primer:up+core+x.seq}));
+  } else {
+    const capU = Math.min(maxLen-core.length-block, startNt);
+    const b = bestArm(L => L<=startNt ? refSeq.slice(startNt-L,startNt).toUpperCase() : null, capU);
+    up = b ? b.seq : refSeq.slice(Math.max(0,startNt-15), startNt).toUpperCase();
+    dn = refSeq.slice(endNt, endNt+Math.min(block, refSeq.length-endNt)).toUpperCase();
+    if(b) armAlts = b.alts.map(x=>({len:x.L, tm:x.tm, primer:x.seq+core+dn}));
+  }
+  fwd = up+core+dn;
+
+  // primer reverse non mutagenico: complementare inverso della regione subito a monte della mutazione
+  const br = bestArm(L => L<=startNt ? refSeq.slice(startNt-L,startNt).toUpperCase() : null, Math.min(maxLen,startNt));
+  const revRegion = br ? br.seq : refSeq.slice(Math.max(0,startNt-18), startNt).toUpperCase();
+  const rev = rc(revRegion);
+
+  const tmUp = nebTm(up,tmOpt), tmDn = nebTm(dn,tmOpt), tmF = nebTm(fwd,tmOpt), tmR = nebTm(rev,tmOpt);
+  const anchor = rule==='A' ? {seq:dn,tm:tmDn,side:'3′ (a valle)'} : {seq:up,tm:tmUp,side:'5′ (a monte)'};
+  const revAlts = br ? br.alts.map(x=>({len:x.L, tm:x.tm, primer:rc(x.seq)})) : [];
+  return {
+    fwd:{seq:fwd, up, core, dn, tm:tmF, anchorTm:anchor.tm, anchorSeq:anchor.seq, anchorSide:anchor.side, alts:armAlts},
+    rev:{seq:rev, tm:tmR, region:revRegion, alts:revAlts},
+    overlap: rule==='A' ? up.length : dn.length,
+    startNt, endNt, core
+  };
+}
+/* ---- mutazioni lette dai sequenziamenti caricati ---- */
+/** Allinea tutte le letture al riferimento scelto, riusando la cache. */
+/** Allinea una lettura e marca se l'allineamento è abbastanza buono da fidarsi. */
+function alignCache(r, ref){
+  if(r.cache && r.cache.ref===ref.seq && r.cache.cds===ref.cds) return r.cache;
+  const a=alignRead(ref.seq, r.data);
+  // un allineamento scarso quasi sempre vuol dire riferimento sbagliato: meglio dirlo che
+  // produrre decine di mutazioni inventate
+  const buono = !!a && a.identity>=0.85 && (a.refEnd-a.refStart)>=100;
+  r.cache = a ? {ref:ref.seq, cds:ref.cds, a, c:callDifferences(ref.seq, ref.cds-1, a), buono}
+              : {ref:ref.seq, cds:ref.cds, buono:false};
+  return r.cache;
+}
+function ensureAligned(ref){ for(const r of READS) alignCache(r, ref); }
+/** Mutazioni di una lettura, con il codone realmente osservato. */
+function readMutations(r, thr, includeSilent){
+  if(!r || !r.cache || !r.cache.c || !r.cache.buono) return [];
+  return r.cache.c.prot
+    .filter(p=>p.minQ>=thr && (includeSilent||!p.silent))
+    .map(p=>({res:p.res, refAA:p.refAA, obsAA:p.obsAA, refCodon:p.refCod, codon:p.obsCod,
+      silent:p.silent, q:p.minQ,
+      label:`${p.refAA}${p.res}${p.obsAA}`+(p.silent?'=':''),
+      key:`${p.res}:${p.obsCod}`}));
+}
+/** Il codone davvero visto nei sequenziamenti per quel residuo e quell'amminoacido. */
+function observedCodonFor(res, aa){
+  for(const r of READS){
+    if(!r.cache||!r.cache.c) continue;
+    for(const p of r.cache.c.prot) if(p.res===res && p.obsAA===aa) return p.obsCod;
+  }
+  return null;
+}
+/** Parsing delle richieste di mutazione. */
+function parseTargets(line, refSeq, cdsStart, useObserved){
+  const parts=line.split('+').map(s=>s.trim()).filter(Boolean);
+  const out=[];
+  for(const p of parts){
+    let m;
+    if((m=p.match(/^([A-Z*]?)\s*(\d+)\s*:\s*([ACGTRYSWKMBDHVN]{3})$/i))){
+      out.push({res:+m[2], codon:m[3].toUpperCase(), label:(m[1]||'')+m[2]+'→'+m[3].toUpperCase(), aa:null});
+    } else if((m=p.match(/^([A-Z*])?\s*(\d+)\s*([A-Z*xX])$/))){
+      const res=+m[2], to=m[3];
+      if(to==='x'||to==='X'){ out.push({res, codon:'NNK', label:(m[1]||'')+res+'x', aa:'NNK', sat:true}); }
+      else {
+        const aa=to.toUpperCase();
+        const obs = useObserved ? observedCodonFor(res, aa) : null;
+        const codon = obs || ECOLI[aa];
+        if(!codon) return {error:`Amminoacido sconosciuto in "${p}".`};
+        out.push({res, codon, label:(m[1]||'')+res+aa, aa, fromSeq:!!obs});
+      }
+    } else return {error:`Non riesco a leggere "${p}". Usa L20x, L20Y oppure 20:GTG.`};
+  }
+  // verifica l'amminoacido di partenza quando indicato
+  for(const t of out){
+    const s=cdsStart+(t.res-1)*3;
+    const cod=refSeq.slice(s,s+3).toUpperCase();
+    t.refCodon=cod; t.refAA=CODON[cod]||'X';
+  }
+  out.sort((a,b)=>a.res-b.res);
+  if(out.length>1 && out[out.length-1].res-out[0].res>6) return {error:'Le mutazioni combinate devono stare entro ~6 residui.'};
+  return {targets:out};
+}
+
+/* =========================================================================
+   6. Riferimenti / sequenze
+   ========================================================================= */
+function cleanSeq(txt){
+  let t=txt.trim();
+  if(t.startsWith('>')) t=t.split('\n').slice(1).join('');
+  if(/^LOCUS/m.test(t)){
+    const i=t.search(/^ORIGIN/m);
+    if(i>=0) t=t.slice(i+6);
+  }
+  return t.toUpperCase().replace(/[^ACGTRYSWKMBDHVN]/g,'');
+}
+function longestORF(seq){
+  let best={start:-1,len:0};
+  for(let f=0;f<3;f++){
+    let st=-1;
+    for(let i=f;i+2<seq.length;i+=3){
+      const c=seq.slice(i,i+3);
+      if(st<0 && c==='ATG') st=i;
+      else if(st>=0 && (c==='TAA'||c==='TAG'||c==='TGA')){
+        if(i+3-st>best.len) best={start:st,len:i+3-st};
+        st=-1;
+      }
+    }
+  }
+  return best;
+}
+
+/* =========================================================================
+   7. ZIP / XLSX (lettura e scrittura, senza librerie)
+   ========================================================================= */
+async function unzip(buf){
+  const u8=new Uint8Array(buf), dv=new DataView(buf);
+  let eocd=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--){
+    if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
+  }
+  if(eocd<0) throw new Error('Archivio ZIP non valido.');
+  const nEnt=dv.getUint16(eocd+10,true);
+  let off=dv.getUint32(eocd+16,true);
+  const files={};
+  for(let k=0;k<nEnt;k++){
+    if(dv.getUint32(off,true)!==0x02014b50) break;
+    const method=dv.getUint16(off+10,true);
+    const csize=dv.getUint32(off+20,true);
+    const nlen=dv.getUint16(off+28,true), elen=dv.getUint16(off+30,true), clen=dv.getUint16(off+32,true);
+    const lho=dv.getUint32(off+42,true);
+    const name=new TextDecoder().decode(u8.subarray(off+46,off+46+nlen)).replace(/\\/g,"/");
+    const lnlen=dv.getUint16(lho+26,true), lelen=dv.getUint16(lho+28,true);
+    const dstart=lho+30+lnlen+lelen;
+    const raw=u8.subarray(dstart,dstart+csize);
+    if(method===0) files[name]=raw.slice();
+    else if(method===8){
+      const ds=new DecompressionStream('deflate-raw');
+      const blob=new Blob([raw]).stream().pipeThrough(ds);
+      files[name]=new Uint8Array(await new Response(blob).arrayBuffer());
+    }
+    off+=46+nlen+elen+clen;
+  }
+  return files;
+}
+function xmlUnesc(s){return s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');}
+function xmlEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function colIndex(ref){const l=ref.match(/^[A-Z]+/)[0];let n=0;for(const c of l)n=n*26+(c.charCodeAt(0)-64);return n-1;}
+async function readXlsx(file){
+  const files=await unzip(await file.arrayBuffer());
+  const dec=new TextDecoder();
+  let sst=[];
+  if(files['xl/sharedStrings.xml']){
+    const x=dec.decode(files['xl/sharedStrings.xml']);
+    const re=/<si>([\s\S]*?)<\/si>/g; let m;
+    while((m=re.exec(x))){let t='';const r2=/<t[^>]*>([\s\S]*?)<\/t>/g;let m2;while((m2=r2.exec(m[1])))t+=m2[1];sst.push(xmlUnesc(t));}
+  }
+  // nomi fogli
+  let sheetNames=[];
+  if(files['xl/workbook.xml']){
+    const x=dec.decode(files['xl/workbook.xml']);
+    const re=/<sheet [^>]*name="([^"]*)"/g; let m;
+    while((m=re.exec(x))) sheetNames.push(xmlUnesc(m[1]));
+  }
+  const sheets=[];
+  const names=Object.keys(files).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n))
+    .sort((a,b)=>parseInt(a.match(/\d+/)[0])-parseInt(b.match(/\d+/)[0]));
+  names.forEach((n,si)=>{
+    const x=dec.decode(files[n]);
+    const rows=[];
+    const rre=/<row[^>]*>[\s\S]*?<\/row>/g; let rm;
+    while((rm=rre.exec(x))){
+      const cells=rm[0].match(/<c[^>]*\/>|<c[^>]*>[\s\S]*?<\/c>/g)||[];
+      const arr=[];
+      for(const c of cells){
+        const refm=c.match(/r="([A-Z]+\d+)"/); if(!refm)continue;
+        const t=(c.match(/t="([^"]+)"/)||[])[1];
+        let v='';
+        if(t==='inlineStr'){const mm=c.match(/<t[^>]*>([\s\S]*?)<\/t>/);v=mm?xmlUnesc(mm[1]):'';}
+        else{const mm=c.match(/<v>([\s\S]*?)<\/v>/);v=mm?mm[1]:''; if(t==='s')v=sst[parseInt(v,10)]??''; else v=xmlUnesc(v);}
+        arr[colIndex(refm[1])]=v;
+      }
+      const line=[]; for(let i=0;i<arr.length;i++) line.push(arr[i]===undefined?'':arr[i]);
+      if(line.join('').trim()!=='') rows.push(line);
+    }
+    sheets.push({name:sheetNames[si]||('Foglio'+(si+1)), rows});
+  });
+  return sheets;
+}
+// --- scrittura XLSX (entries "stored", nessuna compressione) ---
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function makeZip(entries){
+  const enc=new TextEncoder();
+  const parts=[],central=[];let off=0;
+  for(const [name,text] of entries){
+    const nb=enc.encode(name), db=typeof text==='string'?enc.encode(text):text;
+    const crc=crc32(db);
+    const lh=new Uint8Array(30+nb.length), dv=new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0,true); dv.setUint16(8,0,true);
+    dv.setUint16(10,0,true); dv.setUint16(12,0,true); dv.setUint32(14,crc,true);
+    dv.setUint32(18,db.length,true); dv.setUint32(22,db.length,true);
+    dv.setUint16(26,nb.length,true); dv.setUint16(28,0,true);
+    lh.set(nb,30);
+    parts.push(lh,db);
+    const ch=new Uint8Array(46+nb.length), cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+    cv.setUint32(16,crc,true); cv.setUint32(20,db.length,true); cv.setUint32(24,db.length,true);
+    cv.setUint16(28,nb.length,true); cv.setUint32(42,off,true);
+    ch.set(nb,46);
+    central.push(ch);
+    off+=lh.length+db.length;
+  }
+  let cs=0; central.forEach(c=>cs+=c.length);
+  const end=new Uint8Array(22), ev=new DataView(end.buffer);
+  ev.setUint32(0,0x06054b50,true); ev.setUint16(8,central.length,true); ev.setUint16(10,central.length,true);
+  ev.setUint32(12,cs,true); ev.setUint32(16,off,true);
+  return new Blob([...parts,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function colName(i){let s='';i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26);}return s;}
+function xlsxBlob(sheetName, rows){
+  const rowsXml = rows.map((r,ri)=>{
+    const cells=r.map((v,ci)=>{
+      const ref=colName(ci)+(ri+1);
+      if(v===''||v===null||v===undefined) return '';
+      if(typeof v==='number') return `<c r="${ref}"><v>${v}</v></c>`;
+      return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+    }).join('');
+    return `<row r="${ri+1}">${cells}</row>`;
+  }).join('');
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rowsXml}</sheetData></worksheet>`;
+  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xmlEsc(sheetName).slice(0,31)}" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+  const wbRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`;
+  return makeZip([['[Content_Types].xml',ct],['_rels/.rels',rels],['xl/workbook.xml',wb],
+    ['xl/_rels/workbook.xml.rels',wbRels],['xl/worksheets/sheet1.xml',sheet]]);
+}
+function download(blob,name){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+
+/* =========================================================================
+   8. Inventario
+   ========================================================================= */
+const SEED_PRIMERS = [];
+let INV = DB.get('inventory', null);
+let INV_UNDO=null;
+let SYNC_HOOK=null;
+function seedInventory(force){
+  if(INV && !force) return;
+  INV = SEED_PRIMERS.map((p,i)=>({
+    id:'s'+i, name:p.name, seq:p.seq, tm:p.tm, note:p.note||'',
+    origin:(p.file||'')+(p.sheet?' · '+p.sheet:''), status:'disponibile', loc:'', added:''
+  }));
+  DB.set('inventory',INV);
+}
+seedInventory(false);
+function invSave(){DB.set('inventory',INV); if(SYNC_HOOK) SYNC_HOOK();}
+function dirOf(p){ const n=(p.name||'').toUpperCase(); if(/_R($|[_(\s])|_R\b|REV/.test(n))return 'R'; if(/_F($|[_(\s])|_F\b|FOR/.test(n))return 'F'; return ''; }
+function posOf(p){ const m=(p.name||'').match(/(\d+)/); return m?+m[1]:null; }
+
+/** Vero se `deg` (eventualmente degenerato, es. NNK) può produrre la sequenza esatta `exact`. */
+function iupacCovers(deg, exact){
+  if(deg.length!==exact.length) return false;
+  let degenerate=false;
+  for(let i=0;i<deg.length;i++){
+    const set=IUPAC[deg[i]]; if(!set) return false;
+    if(!set.includes(exact[i])) return false;
+    if(set.length>1) degenerate=true;
+  }
+  return degenerate;
+}
+/** Cerca un primer in inventario per sequenza (anche reverse-complement o versione degenerata). */
+function findInInventory(seq){
+  const s=(seq||'').toUpperCase().replace(/[^A-Z]/g,'');
+  if(!s) return [];
+  const r=rc(s);
+  const hits=[];
+  for(const p of INV){
+    const q=(p.seq||'').toUpperCase();
+    if(!q) continue;
+    if(q===s) hits.push({p,kind:'identico'});
+    else if(q===r) hits.push({p,kind:'complementare inverso'});
+    else if(iupacCovers(q,s)) hits.push({p,kind:'versione a saturazione'});
+    else if(iupacCovers(q,r)) hits.push({p,kind:'versione a saturazione (rev-comp)'});
+    // "contenuto" è utile solo fra primer quasi della stessa lunghezza (il caso ±1 nt):
+    // un 17-mero dentro un 44-mero è una coincidenza, non una corrispondenza
+    else if(Math.abs(q.length-s.length)<=6 && (q.includes(s)||s.includes(q))) hits.push({p,kind:'contenuto'});
+    else if(Math.abs(q.length-s.length)<=6 && (q.includes(r)||r.includes(q))) hits.push({p,kind:'contenuto (rev-comp)'});
+  }
+  const rank={'identico':0,'complementare inverso':1,'versione a saturazione':2,
+    'versione a saturazione (rev-comp)':3,'contenuto':4,'contenuto (rev-comp)':5};
+  // a parità di tipo, vince quello di lunghezza più simile: è il primer davvero corrispondente
+  hits.sort((a,b)=>rank[a.kind]-rank[b.kind]
+    || Math.abs(a.p.seq.length-s.length)-Math.abs(b.p.seq.length-s.length));
+  return hits;
+}
+function findByPosition(res){
+  return INV.filter(p=>posOf(p)===res);
+}
+
+/* =========================================================================
+   9. UI — navigazione
+   ========================================================================= */
+$$('nav button').forEach(b=>b.onclick=()=>{
+  $$('nav button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  $$('.tab').forEach(t=>t.classList.remove('on'));
+  $('#tab-'+b.dataset.tab).classList.add('on');
+  if(b.dataset.tab==='inv') renderInv();
+  if(b.dataset.tab==='ref') renderRefList();
+  if(b.dataset.tab==='design') cbScan();   // il pool è sempre aggiornato, senza dover premere nulla
+});
+function goTab(name){ const b=$$('nav button').find(x=>x.dataset.tab===name); if(b)b.click(); }
+
+/* =========================================================================
+   10. UI — sequenze di riferimento
+   ========================================================================= */
+let REFS = DB.get('refs', []);
+let refSel = null;
+function refsSave(){DB.set('refs',REFS);}
+function renderRefList(){
+  const el=$('#refList'); el.innerHTML='';
+  if(!REFS.length) el.innerHTML='<div class="hint">Nessuna sequenza salvata.</div>';
+  REFS.forEach((r,i)=>{
+    const d=document.createElement('div');
+    d.className='it'+(refSel===i?' on':'');
+    d.innerHTML=`<b>${xmlEsc(r.name)}</b><br><span class="hint">${r.seq.length} nt · CDS da ${r.cds} · ${Math.floor((r.seq.length-r.cds+1)/3)} codoni</span>`;
+    d.onclick=()=>{refSel=i; fillRefEditor(); renderRefList();};
+    el.appendChild(d);
+  });
+  fillRefSelects();
+}
+function fillRefEditor(){
+  const r=REFS[refSel];
+  $('#refName').value = r?r.name:'';
+  $('#refCds').value  = r?r.cds:1;
+  $('#refSeq').value  = r?r.seq:'';
+  refPreview();
+}
+/** Controlla che il CDS indicato sia sensato e spiega cosa non va. */
+function cdsCheck(seq,cds){
+  const start=cds-1;
+  const out={avvisi:[], ok:true};
+  if(start<0||start>=seq.length){ out.ok=false; out.avvisi.push('L\'inizio del CDS è fuori dalla sequenza.'); return out; }
+  const first=seq.slice(start,start+3).toUpperCase();
+  out.primoCodone=first;
+  if(first!=='ATG'){ out.ok=false; out.avvisi.push(`Il CDS non comincia con ATG ma con ${first}: la numerazione dei residui sarà sbagliata. Usa "Trova ORF più lungo".`); }
+  const prot=translate(seq.slice(start));
+  const stop=prot.indexOf('*');
+  out.residui = stop>=0 ? stop : prot.length;
+  out.fineCds = stop>=0 ? start+(stop+1)*3 : seq.length;
+  out.prot=prot;
+  if(stop<0) out.avvisi.push('Non trovo un codone di stop: controlla la sequenza o la cornice di lettura.');
+  else if(out.residui<50) out.avvisi.push(`Lo stop arriva già al residuo ${out.residui+1}: probabilmente la cornice di lettura è sfasata.`);
+  return out;
+}
+function refPreview(){
+  const seq=cleanSeq($('#refSeq').value), cds=+$('#refCds').value||1;
+  const el=$('#refPreview');
+  if(!seq){el.innerHTML='';return;}
+  const c=cdsCheck(seq,cds);
+  el.innerHTML=`<b>Lunghezza</b><div>${seq.length} nt</div>
+    <b>Primo codone</b><div class="mono">${c.primoCodone||'—'} ${c.primoCodone==='ATG'?'<span class="pill ok">ATG</span>':'<span class="pill bad">non è ATG</span>'}</div>
+    <b>Residui</b><div>${c.residui} (dal CDS al primo stop)</div>
+    <b>Proteina</b><div class="mono" style="word-break:break-all">${xmlEsc((c.prot||'').slice(0,90))}${(c.prot||'').length>90?'…':''}</div>
+    ${c.avvisi.length?`<b>Avvisi</b><div>${c.avvisi.map(a=>`<span class="pill warn">${xmlEsc(a)}</span>`).join('<br>')}</div>`:''}`;
+}
+$('#refSeq').addEventListener('input',refPreview);
+$('#refCds').addEventListener('input',refPreview);
+$('#refNew').onclick=()=>{REFS.push({name:'Nuova sequenza',cds:1,seq:''});refSel=REFS.length-1;refsSave();renderRefList();fillRefEditor();};
+$('#refSave').onclick=()=>{
+  const seq=cleanSeq($('#refSeq').value);
+  if(!seq){flash('Sequenza vuota.');return;}
+  const o={name:$('#refName').value.trim()||'Senza nome', cds:Math.max(1,+$('#refCds').value||1), seq};
+  if(refSel===null||refSel<0){REFS.push(o);refSel=REFS.length-1;} else REFS[refSel]=o;
+  refsSave(); renderRefList(); flash('Sequenza salvata.');
+};
+$('#refDel').onclick=()=>{ if(refSel===null)return; if(!confirm('Eliminare questa sequenza?'))return;
+  REFS.splice(refSel,1); refSel=REFS.length?0:null; refsSave(); renderRefList(); fillRefEditor(); };
+$('#refFindOrf').onclick=()=>{
+  const seq=cleanSeq($('#refSeq').value); if(!seq){flash('Incolla prima la sequenza.');return;}
+  const o=longestORF(seq);
+  if(o.start<0){flash('Nessun ORF trovato.');return;}
+  $('#refCds').value=o.start+1; refPreview(); flash(`ORF di ${o.len} nt (${o.len/3-1} residui) a partire da ${o.start+1}.`);
+};
+$('#refLoadFile').onclick=()=>$('#refFile').click();
+$('#refFile').onchange=async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const txt=await f.text();
+  $('#refSeq').value=txt;
+  if(!$('#refName').value.trim()) $('#refName').value=f.name.replace(/\.[^.]+$/,'');
+  refPreview(); flash('File caricato — controlla il CDS e salva.');
+  e.target.value='';
+};
+function fillRefSelects(){
+  for(const sel of [$('#refPick'),$('#dRef')]){
+    const cur=sel.value;
+    sel.innerHTML = REFS.length? REFS.map((r,i)=>`<option value="${i}">${xmlEsc(r.name)} (${r.seq.length} nt)</option>`).join('')
+                              : '<option value="">— nessuna sequenza salvata —</option>';
+    if(cur && REFS[+cur]) sel.value=cur;
+  }
+  showRefInfo();
+}
+/** I due menù del riferimento restano sempre allineati: usarne due diversi
+    significherebbe allineare i sequenziamenti su una sequenza e progettare i primer su un'altra. */
+function syncRef(from){
+  const v=from.value;
+  for(const sel of [$('#refPick'),$('#dRef')]) if(sel!==from && sel.value!==v) sel.value=v;
+}
+function showRefInfo(){
+  const i=+$('#refPick').value, r=REFS[i];
+  if(!r){ $('#refInfo').innerHTML='<div class="hint">Aggiungi una sequenza nella scheda Sequenze.</div>'; return; }
+  const c=cdsCheck(r.seq,r.cds);
+  $('#refInfo').innerHTML = `<b>Lunghezza</b><div>${r.seq.length} nt</div>
+    <b>CDS</b><div>da ${r.cds} a ${c.fineCds} <span class="mono hint">(${c.primoCodone})</span></div>
+    <b>Residui</b><div>${c.residui}</div>
+    ${c.avvisi.length?`<b></b><div>${c.avvisi.map(a=>`<span class="pill warn">${xmlEsc(a)}</span>`).join('<br>')}</div>`:''}`;
+}
+$('#refPick').onchange=()=>{syncRef($('#refPick')); showRefInfo(); if(CUR!==null&&READS[CUR]) runAlignment(); cbScan();};
+$('#dRef').addEventListener('change',()=>{syncRef($('#dRef')); showRefInfo(); if(CUR!==null&&READS[CUR]) runAlignment(); cbScan();});
+
+/* =========================================================================
+   11. UI — sequenziamento
+   ========================================================================= */
+let READS=[];     // {name, data}
+let CUR=null;     // indice corrente
+let AL=null, CALL=null;
+const drop=$('#ab1drop');
+drop.onclick=()=>$('#ab1input').click();
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('hot');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('hot');}));
+drop.addEventListener('drop',e=>handleAb1([...e.dataTransfer.files]));
+$('#ab1input').onchange=e=>{handleAb1([...e.target.files]); e.target.value='';};
+async function handleAb1(files){
+  for(const f of files){
+    if(!/\.(ab1|abi|fsa)$/i.test(f.name)){ flash(`${f.name}: non è un .ab1`); continue; }
+    try{
+      const d=parseAB1(await f.arrayBuffer());
+      READS.push({name:f.name, data:d});
+    }catch(err){ flash(`${f.name}: ${err.message}`); }
+  }
+  renderReadList();
+  if(READS.length && CUR===null){ CUR=0; runAlignment(); }
+  cbScan();
+}
+function renderReadList(){
+  const el=$('#ab1list'); el.innerHTML='';
+  READS.forEach((r,i)=>{
+    const d=document.createElement('div');
+    d.className='it'+(CUR===i?' on':'');
+    d.innerHTML=`<b>${xmlEsc(r.name)}</b><br><span class="hint">${r.data.bases.length} basi${r.data.sample?' · '+xmlEsc(r.data.sample):''}</span>`;
+    d.onclick=()=>{CUR=i; renderReadList(); runAlignment();};
+    el.appendChild(d);
+  });
+  cbRefreshMother();
+}
+function runAlignment(){
+  const ri=+$('#refPick').value, ref=REFS[ri];
+  if(!ref){ flash('Prima salva una sequenza di riferimento.'); goTab('ref'); return; }
+  if(CUR===null||!READS[CUR]) return;
+  $('#seqEmpty').style.display='none'; $('#seqResult').style.display='';
+  const t0=performance.now();
+  AL = alignRead(ref.seq, READS[CUR].data);
+  if(!AL){ $('#alnInfo').innerHTML='<div class="hint">Allineamento non riuscito.</div>'; return; }
+  CALL = callDifferences(ref.seq, ref.cds-1, AL);
+  const ms=Math.round(performance.now()-t0);
+  const idPct=(AL.identity*100).toFixed(1);
+  $('#alnInfo').innerHTML=`
+    <b>File</b><div>${xmlEsc(READS[CUR].name)}</div>
+    <b>Filamento</b><div>${AL.strand==='+'?'diretto (+)':'complementare inverso (−)'}</div>
+    <b>Regione del riferimento</b><div>${AL.refStart+1} – ${AL.refEnd} (${AL.refEnd-AL.refStart} nt)</div>
+    <b>Identità</b><div><span class="pill ${AL.identity>0.99?'ok':AL.identity>0.95?'warn':'bad'}">${idPct}%</span> su ${AL.alnLen} posizioni allineate</div>
+    <b>Differenze</b><div>${CALL.diffs.length} a livello di nucleotide</div>
+    <b>Tempo</b><div class="hint">${ms} ms</div>`;
+  renderDiffs();
+  setupChrom();
+  renderSummary();
+}
+/** Tabella con tutte le letture caricate: serve per scegliere quale colonia tenere. */
+function renderSummary(){
+  const ri=+$('#refPick').value, ref=REFS[ri];
+  if(!ref || READS.length<2){ $('#summaryPanel').style.display='none'; return; }
+  $('#summaryPanel').style.display='';
+  const thr=+$('#diffQ').value||30;
+  const rows=[];
+  READS.forEach((r,i)=>{
+    const {a,c}=alignCache(r, ref);
+    if(!a){ rows.push({i, name:r.name, fail:true}); return; }
+    const sicure=c.prot.filter(p=>p.minQ>=thr);
+    rows.push({i, name:r.name, strand:a.strand, cov:(a.refStart+1)+'–'+a.refEnd,
+      pct:Math.round((a.refEnd-a.refStart)/ref.seq.length*100),
+      id:(a.identity*100).toFixed(2),
+      mut:sicure.filter(p=>!p.silent).map(p=>p.label),
+      silLab:sicure.filter(p=>p.silent).map(p=>`${p.refAA}${p.res} ${p.refCod}→${p.obsCod}`),
+      sil:sicure.filter(p=>p.silent).length,
+      dubbie:c.prot.length-sicure.length,
+      indel:c.diffs.filter(d=>d.type!=='sub').length});
+  });
+  SUMMARY=rows;
+  $('#summaryBox').innerHTML=`<table><thead><tr><th>File</th><th>Filamento</th><th>Copertura</th><th class="num">Identità</th>
+    <th>Mutazioni nel CDS</th><th class="num">silenti</th><th class="num">dubbie</th><th class="num">indel</th></tr></thead><tbody>${
+    rows.map(r=>r.fail
+      ? `<tr><td><b>${xmlEsc(r.name)}</b></td><td colspan="7"><span class="pill bad">allineamento non riuscito</span></td></tr>`
+      : `<tr data-pick="${r.i}" style="cursor:pointer">
+        <td><b>${xmlEsc(r.name)}</b></td>
+        <td>${r.strand==='+'?'diretto':'inverso'}</td>
+        <td class="hint">${r.cov} <span class="pill ${r.pct>90?'ok':'warn'}">${r.pct}%</span></td>
+        <td class="num">${r.id}%</td>
+        <td>${[...r.mut.map(m=>`<span class="pill info">${xmlEsc(m)}</span>`),
+                ...r.silLab.map(m=>`<span class="pill ok" title="codone cambiato, amminoacido invariato">${xmlEsc(m)} silente</span>`)].join(' ')
+          || '<span class="pill warn">parentale</span>'}</td>
+        <td class="num">${r.sil||''}</td><td class="num">${r.dubbie||''}</td><td class="num">${r.indel||''}</td></tr>`).join('')}</tbody></table>`;
+  $$('#summaryBox [data-pick]').forEach(tr=>tr.onclick=()=>{CUR=+tr.dataset.pick; renderReadList(); runAlignment();});
+}
+let SUMMARY=[];
+$('#sumXlsx').onclick=()=>{
+  const rows=[['File','Filamento','Copertura','Identità %','Mutazioni nel CDS','Silenti','Dubbie','Indel']];
+  for(const r of SUMMARY) rows.push(r.fail? [r.name,'allineamento non riuscito','','','','','','']
+    : [r.name, r.strand==='+'?'diretto':'inverso', r.cov, +r.id,
+       (r.mut.join(' ')+' '+r.silLab.map(s=>s+' (silente)').join(' ')).trim() || 'parentale',
+       r.sil, r.dubbie, r.indel]);
+  download(xlsxBlob('Sequenziamenti',rows),'riepilogo_sequenziamenti.xlsx');
+};
+function renderDiffs(){
+  const box=$('#diffBox');
+  const ref=REFS[+$('#refPick').value];
+  const c=ref?cdsCheck(ref.seq,ref.cds):null;
+  const cdsNota = c&&c.avvisi.length
+    ? `<div style="margin-bottom:8px">${c.avvisi.map(a=>`<span class="pill warn">${xmlEsc(a)}</span>`).join(' ')}</div>` : '';
+  if(!CALL.diffs.length){
+    const cop=AL.refEnd-AL.refStart, pieno=cop>=(CALL.cdsEnd-(ref?ref.cds-1:0));
+    box.innerHTML = cdsNota +
+      `<div class="pill ok">Clone parentale: nessuna mutazione installata</div>
+      <div class="hint" style="margin-top:6px">La lettura coincide col riferimento su tutte le <b>${cop}</b> basi allineate${
+        pieno?', CDS compreso per intero':''}. È il risultato normale per una colonia che ha ripreso il plasmide di partenza
+      senza mutagenesi (templato o vettore non digerito): capita in ogni libreria, va solo scartata.</div>
+      <div class="hint" style="margin-top:6px">Se invece ti aspettavi una mutazione in questo preciso clone, controlla che il riferimento
+      scelto sia davvero il gene madre e non una sequenza già mutata.</div>`;
+    return;
+  }
+  const thr=+$('#diffQ').value||0;
+  const sicure=CALL.prot.filter(p=>p.minQ>=thr), dubbie=CALL.prot.filter(p=>p.minQ<thr);
+  const fuori=CALL.diffs.filter(d=>!d.codon).length;
+  let html=cdsNota;
+  if(!sicure.length){
+    html+=`<div class="pill info" style="margin-bottom:8px">Nessuna mutazione affidabile dentro il CDS</div>
+      <div class="hint" style="margin-bottom:8px">Ci sono però ${CALL.diffs.length} differenze in tutto: ${dubbie.length} nel CDS sotto la soglia Q${thr}
+      e ${fuori} fuori dal CDS (cioè prima dell'ATG o dopo il codone di stop, quindi nel vettore).
+      Il <b>CDS</b> è il tratto che viene davvero tradotto in proteina: va dall'ATG iniziale al codone di stop, ed è quello che
+      determina la numerazione dei residui. Qui parte al nucleotide ${ref?ref.cds:'?'} e copre ${c?c.residui:'?'} residui.</div>`;
+  }
+  html+=protTable(sicure);
+  if(dubbie.length){
+    html+=`<details style="margin-top:10px"><summary>${dubbie.length} differenze dubbie nel CDS (qualità sotto Q${thr}) — quasi sempre rumore di lettura</summary>${protTable(dubbie)}</details>`;
+  }
+  const others=CALL.diffs.filter(d=>!d.codon);
+  if(others.length){
+    html+=`<details style="margin-top:10px"><summary>${others.length} differenze fuori dal CDS o indel</summary><table><thead><tr><th>Tipo</th><th>Posizione</th><th>Rif</th><th>Letto</th><th>Q</th></tr></thead><tbody>`;
+    for(const d of others.slice(0,300)) html+=`<tr><td>${d.type==='sub'?'sostituzione':d.type==='ins'?'inserzione':'delezione'}</td><td class="num">${d.pos+1}</td><td class="mono">${d.ref}</td><td class="mono">${d.read}</td><td class="num">${d.q??'—'}</td></tr>`;
+    html+='</tbody></table></details>';
+  }
+  box.innerHTML=html;
+  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>jumpToRef(+b.dataset.go));
+  box.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{
+    const res=+b.dataset.inv;
+    $('#invQ').value=String(res); goTab('inv'); renderInv();
+    flash(`Primer che citano la posizione ${res}`);
+  });
+  box.querySelectorAll('[data-des]').forEach(b=>b.onclick=()=>{
+    $('#dMuts').value=b.dataset.des; $('#dRef').value=$('#refPick').value; goTab('design'); $('#dGo').click();
+  });
+}
+function protTable(list){
+  if(!list.length) return '';
+  let html='';
+  {
+    html+='<table><thead><tr><th>Mutazione</th><th>Codone</th><th>Posizione nt</th><th>Qualità</th><th>Azioni</th></tr></thead><tbody>';
+    for(const p of list){
+      const q=p.minQ>=99?'—':p.minQ;
+      const qp = p.minQ>=30?'ok':p.minQ>=20?'warn':'bad';
+      html+=`<tr>
+        <td><b>${p.silent?'':''}${xmlEsc(p.label)}</b> <span class="hint">${AA3[p.refAA]||'?'} → ${AA3[p.obsAA]||'?'}</span></td>
+        <td class="mono">${p.refCod} → <b>${p.obsCod}</b></td>
+        <td class="num">${p.nt.map(d=>d.pos+1).join(', ')}</td>
+        <td><span class="pill ${qp}">Q ${q}</span></td>
+        <td class="sticky-actions">
+          <button class="btn sec sm" data-go="${p.nt[0].pos}">cromatogramma</button>
+          <button class="btn sec sm" data-inv="${p.res}">cerca primer ${p.res}</button>
+          <button class="btn sec sm" data-des="${p.refAA}${p.res}${p.obsAA}">progetta primer</button>
+        </td></tr>`;
+    }
+    html+='</tbody></table>';
+  }
+  return html;
+}
+/* ---------- cromatogramma ---------- */
+let chView={center:0, pxPerBase:16};
+let refByReadIdx=null;   // mappa indice base lettura -> base del riferimento allineata
+let readByRefPos=null;   // mappa posizione del riferimento -> base letta
+function setupChrom(){
+  // costruisci la mappa lettura->riferimento dall'allineamento
+  refByReadIdx=new Map();
+  let rp=AL.refStart, qp=AL.readStart;
+  const {alnRef,alnRead}=AL.aln;
+  for(let i=0;i<alnRef.length;i++){
+    const a=alnRef[i],b=alnRead[i];
+    if(a!=='-'&&b!=='-'){refByReadIdx.set(qp,{ref:a,pos:rp});rp++;qp++;}
+    else if(a==='-'){refByReadIdx.set(qp,{ref:'-',pos:rp});qp++;}
+    else rp++;
+  }
+  // mappa inversa: posizione del riferimento -> base letta, con la sua qualità
+  readByRefPos=new Map();
+  for(const [q,v] of refByReadIdx){
+    if(v.ref==='-') continue;
+    readByRefPos.set(v.pos, {readIdx:q, base:AL.read.bases[q], q:AL.read.qual?AL.read.qual[q]:null});
+  }
+  const n=AL.read.bases.length;
+  $('#chPos').max=Math.max(0,n-1);
+  chView.center=AL.readStart+20;
+  $('#chPos').value=chView.center;
+  drawChrom();
+  renderProtein();
+}
+/** Dati di un residuo: codone del riferimento, codone letto, amminoacidi, qualità, copertura. */
+function residueInfo(res){
+  const ref=REFS[+$('#refPick').value]; if(!ref) return null;
+  const s=(ref.cds-1)+(res-1)*3;
+  if(s<0 || s+3>ref.seq.length) return null;
+  const refCod=ref.seq.slice(s,s+3).toUpperCase();
+  let obsCod='', qs=[], covered=true;
+  for(let k=0;k<3;k++){
+    const info=readByRefPos?readByRefPos.get(s+k):null;
+    if(!info){ covered=false; obsCod+='.'; }
+    else { obsCod+=info.base; if(info.q!=null) qs.push(info.q); }
+  }
+  return {res, start:s, refCod, obsCod, refAA:CODON[refCod]||'X',
+    obsAA: covered ? (CODON[obsCod]||'X') : '?', covered,
+    q: qs.length?Math.min(...qs):null, changed: covered && obsCod!==refCod};
+}
+/** Proteina del riferimento residuo per residuo, con il codone letto sotto. */
+function renderProtein(){
+  const ref=REFS[+$('#refPick').value]; const box=$('#protBox');
+  if(!ref||!AL){ box.innerHTML=''; return; }
+  const showCod=$('#protCodons').checked, onlyDiff=$('#protOnlyDiff').checked;
+  const thr=+$('#diffQ').value||30;
+  const nRes=CALL&&CALL.cdsEnd ? Math.floor((CALL.cdsEnd-(ref.cds-1))/3)-1 : Math.floor((ref.seq.length-(ref.cds-1))/3);
+  const cells=[];
+  for(let r=1;r<=nRes;r++){
+    const info=residueInfo(r); if(!info) continue;
+    if(onlyDiff && !info.changed) continue;
+    let cls='aa-same';
+    if(!info.covered) cls='aa-nocov';
+    else if(info.obsAA!==info.refAA) cls='aa-diff';
+    else if(info.changed) cls='aa-sil';
+    const lowq = info.covered && info.q!=null && info.q<thr;
+    const letter = info.covered ? (info.obsAA==='*'?'*':info.obsAA) : '·';
+    const title = info.covered
+      ? `${info.refAA}${r} (${AA3[info.refAA]||'?'}) ${info.refCod} → ${info.obsAA} (${AA3[info.obsAA]||'?'}) ${info.obsCod}` +
+        (info.q!=null?` · Q${info.q}`:'') + (info.changed?'':' · nessun cambiamento')
+      : `residuo ${r}: non coperto dalla lettura`;
+    cells.push(`<span class="aa-cell" style="${onlyDiff?'margin-right:10px':''}">
+      ${onlyDiff?`<span class="aa-cod" style="font-size:11px;color:#6b7686">${info.refAA}${r}</span>`:''}
+      <span class="aa-chip ${cls}${lowq?' aa-lowq':''}" data-res="${r}" title="${xmlEsc(title)}">${letter}</span>${
+      (showCod||onlyDiff)?`<span class="aa-cod">${info.covered?info.obsCod:'...'}</span>`:''}</span>`);
+  }
+  if(!cells.length){ box.innerHTML='<span class="hint">Nessun residuo da mostrare.</span>'; return; }
+  // 10 residui per gruppo, con il numero del primo di ogni riga
+  const per = onlyDiff ? cells.length : 10;
+  let html='<div class="aa-row">';
+  cells.forEach((c,i)=>{
+    if(!onlyDiff && i%per===0) html+=`<span class="aa-num">${i+1}</span>`;
+    html+=c;
+    if(!onlyDiff && i%per===per-1) html+='<span style="flex-basis:100%;height:0"></span>';
+  });
+  html+='</div>';
+  box.innerHTML=html;
+  box.querySelectorAll('[data-res]').forEach(el=>el.onclick=()=>{
+    const info=residueInfo(+el.dataset.res);
+    if(info) jumpToRef(info.start+1);
+  });
+}
+['#protCodons','#protOnlyDiff'].forEach(s=>$(s).addEventListener('change',renderProtein));
+function jumpToRef(refPos){
+  for(const [q,v] of refByReadIdx) if(v.pos===refPos){ chView.center=q; $('#chPos').value=q; drawChrom();
+    $('#chrom').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  flash('Posizione non coperta dalla lettura.');
+}
+$('#diffQ').addEventListener('input',()=>{if(CALL){renderDiffs();renderSummary();renderProtein();drawChrom();}});
+$('#chPos').oninput=e=>{chView.center=+e.target.value;drawChrom();};
+$('#chZoom').oninput=e=>{chView.pxPerBase=+e.target.value;drawChrom();};
+$('#chPrev').onclick=()=>{chView.center=Math.max(0,chView.center-10);$('#chPos').value=chView.center;drawChrom();};
+$('#chNext').onclick=()=>{chView.center=Math.min(+$('#chPos').max,chView.center+10);$('#chPos').value=chView.center;drawChrom();};
+function drawChrom(){
+  const cv=$('#chrom'), ctx=cv.getContext('2d');
+  const W=Math.min(1400, cv.parentElement.clientWidth||1000);
+  const dpr=window.devicePixelRatio||1;
+  const H=268;
+  cv.style.width=W+'px'; cv.height=H*dpr; cv.width=W*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  if(!AL){return;}
+  const r=AL.read, px=chView.pxPerBase;
+  const nVis=Math.floor(W/px);
+  let from=Math.max(0, chView.center-Math.floor(nVis/2));
+  let to=Math.min(r.bases.length, from+nVis);
+  from=Math.max(0,to-nVis);
+  const traceTop=56, traceH=130;
+  // fondo
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  // massimo locale per la scala
+  const locs=r.locs;
+  let maxV=1;
+  if(locs){
+    const s=locs[from]||0, e=locs[Math.min(locs.length-1,to)]||0;
+    for(const k of Object.keys(r.traces)){
+      const t=r.traces[k];
+      for(let i=s;i<=e && i<t.length;i++) if(t[i]>maxV) maxV=t[i];
+    }
+  }
+  const xOf = (sampleIdx)=>{
+    if(!locs) return 0;
+    // interpola fra i picchi
+    let lo=from, hi=to;
+    if(sampleIdx<=locs[from]) return 0;
+    if(sampleIdx>=locs[to-1]) return (to-1-from)*px+px/2;
+    let b=from;
+    while(b<to-1 && locs[b+1]<sampleIdx) b++;
+    const f=(sampleIdx-locs[b])/Math.max(1,(locs[b+1]-locs[b]));
+    return (b-from+f)*px+px/2;
+  };
+  if(locs){
+    const s=Math.max(0,locs[from]-5), e=Math.min((Object.values(r.traces)[0]||[]).length-1, (locs[to-1]||0)+5);
+    const colors={A:'#1f9d4d',C:'#1663c7',G:'#20242b',T:'#d93a3a'};
+    for(const base of ['A','C','G','T']){
+      const t=r.traces[base]; if(!t)continue;
+      ctx.beginPath(); ctx.strokeStyle=colors[base]; ctx.lineWidth=1.2;
+      let started=false;
+      for(let i=s;i<=e;i++){
+        const x=xOf(i), y=traceTop+traceH-(t[i]/maxV)*traceH;
+        if(!started){ctx.moveTo(x,y);started=true;} else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+  }
+  // basi lette + riferimento
+  ctx.textAlign='center'; ctx.font='bold 13px ui-monospace,Consolas,monospace';
+  const colors={A:'#1f9d4d',C:'#1663c7',G:'#20242b',T:'#d93a3a',N:'#999'};
+  for(let i=from;i<to;i++){
+    const x=(i-from)*px+px/2;
+    const b=r.bases[i];
+    const m=refByReadIdx?refByReadIdx.get(i):null;
+    const mism = m && m.ref!=='-' && m.ref!==b;
+    if(mism){ ctx.fillStyle='#fff3c4'; ctx.fillRect(x-px/2,0,px,H); }
+    ctx.fillStyle=colors[b]||'#555';
+    ctx.fillText(b,x,20);
+    // qualità
+    if(r.qual){
+      const q=Math.min(60,r.qual[i]||0);
+      ctx.fillStyle = q>=30?'#cfe9d8':q>=20?'#f6e3bf':'#f5cdcd';
+      ctx.fillRect(x-px/2+1, 26, px-2, Math.max(1,q/60*18));
+    }
+    ctx.font='12px ui-monospace,Consolas,monospace';
+    ctx.fillStyle = m ? (mism?'#b32222':'#8a94a3') : '#d0d4da';
+    ctx.fillText(m? (m.ref==='-'?'·':m.ref) : '·', x, 208);
+    if(m && (m.pos+1)%10===0){
+      ctx.fillStyle='#aab0ba'; ctx.font='10px sans-serif';
+      ctx.fillText(String(m.pos+1), x, 224);
+    }
+    ctx.font='bold 13px ui-monospace,Consolas,monospace';
+  }
+  ctx.strokeStyle='#eceff3'; ctx.beginPath(); ctx.moveTo(0,194); ctx.lineTo(W,194); ctx.stroke();
+  // riga degli amminoacidi: una lettera per tripletta, centrata sulla base di mezzo
+  const refObj=REFS[+$('#refPick').value];
+  if(refObj && readByRefPos){
+    const cds=refObj.cds-1;
+    ctx.strokeStyle='#eceff3'; ctx.beginPath(); ctx.moveTo(0,232); ctx.lineTo(W,232); ctx.stroke();
+    for(let i=from;i<to;i++){
+      const m=refByReadIdx?refByReadIdx.get(i):null;
+      if(!m || m.ref==='-' || m.pos<cds) continue;
+      if(CALL && CALL.cdsEnd && m.pos>=CALL.cdsEnd) continue;
+      const frame=(m.pos-cds)%3;
+      if(frame!==1) continue;                       // disegna solo sulla base centrale del codone
+      const res=Math.floor((m.pos-cds)/3)+1;
+      const info=residueInfo(res); if(!info) continue;
+      const x=(i-from)*px+px/2;
+      if(info.changed){
+        ctx.fillStyle = info.obsAA!==info.refAA ? '#ffd4a3' : '#dff0e4';
+        ctx.fillRect(x-px*1.5+1, 236, px*3-2, 26);
+      }
+      ctx.textAlign='center';
+      ctx.font='bold 13px ui-monospace,Consolas,monospace';
+      ctx.fillStyle = !info.covered ? '#c9ced6' : (info.obsAA!==info.refAA ? '#8a3b00' : '#404a58');
+      ctx.fillText(info.covered?info.obsAA:'·', x, 250);
+      ctx.font='9px sans-serif'; ctx.fillStyle='#99a1ad';
+      ctx.fillText(info.refAA+res, x, 261);
+    }
+    ctx.textAlign='left'; ctx.font='10px sans-serif'; ctx.fillStyle='#b9bfc8';
+    ctx.fillText('aa', 3, 250);
+  }
+  const first=refByReadIdx?refByReadIdx.get(from):null;
+  $('#chLabel').textContent = `basi ${from+1}–${to} della lettura${first?` · riferimento ${first.pos+1}`:''}`;
+  // allineamento testuale
+  renderAlnText(from,to);
+}
+function renderAlnText(from,to){
+  const r=AL.read;
+  let l1='',l2='',l3='';
+  for(let i=from;i<to;i++){
+    const b=r.bases[i], m=refByReadIdx?refByReadIdx.get(i):null;
+    const rb=m? (m.ref==='-'?'-':m.ref) : ' ';
+    l1+=b; l2+= (rb===b?'|':(rb===' '?' ':'·')); l3+=rb;
+  }
+  $('#alnText').innerHTML = `lettura  ${xmlEsc(l1)}\n         ${xmlEsc(l2)}\nrifer.   ${xmlEsc(l3)}`;
+}
+window.addEventListener('resize',()=>{if(AL)drawChrom();});
+
+/* =========================================================================
+   12. UI — design primer
+   ========================================================================= */
+let ORDER = DB.get('order', []);
+function tmOpts(){ const p=NEB_PRODUCTS[0]; return {ct:500/1000, monosalt:NEB_BUFFERS[p.buffer], disalt:0, dmso:0}; }
+$('#dClear').onclick=()=>{$('#dMuts').value='';$('#dOutPanel').style.display='none';$('#dStatus').textContent='';};
+$('#dGo').onclick=()=>{
+  const ri=+$('#dRef').value, ref=REFS[ri];
+  if(!ref){ flash('Serve una sequenza di riferimento.'); goTab('ref'); return; }
+  const lines=$('#dMuts').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){ flash('Scrivi almeno una mutazione.'); return; }
+  const opt={rule:$('#dRule').value, tmTarget:+$('#dTm').value, block:+$('#dOverlap').value,
+             maxLen:+$('#dMax').value, tmOpt:tmOpts()};
+  const useObs=$('#dUseObs').checked;
+  if(useObs && READS.length) ensureAligned(ref);
+  const cards=[];
+  for(const line of lines){
+    const pt=parseTargets(line, ref.seq, ref.cds-1, useObs);
+    if(pt.error){ cards.push(`<div class="card"><h4>${xmlEsc(line)}</h4><span class="pill bad">${xmlEsc(pt.error)}</span></div>`); continue; }
+    const res=designPrimers(ref.seq, ref.cds-1, pt.targets, opt);
+    if(res.error){ cards.push(`<div class="card"><h4>${xmlEsc(line)}</h4><span class="pill bad">${xmlEsc(res.error)}</span></div>`); continue; }
+    cards.push(primerCard(line, pt.targets, res, opt));
+  }
+  $('#dOut').innerHTML=cards.join('');
+  $('#dOutPanel').style.display='';
+  $('#dStatus').textContent=`${lines.length} richieste elaborate`;
+  bindCardButtons();
+};
+function tmTxt(t){
+  if(!t) return '—';
+  if(t.tooMany) return 'troppe basi degenerate';
+  if(Math.abs(t.max-t.min)<0.05) return t.mean.toFixed(1)+' °C';
+  return `${t.min.toFixed(1)}–${t.max.toFixed(1)} °C (media ${t.mean.toFixed(1)})`;
+}
+function invBadge(seq, label){
+  const hits=findInInventory(seq);
+  if(!hits.length) return `<span class="pill bad">da ordinare</span>`;
+  const h=hits[0];
+  const dove=`<b>${xmlEsc(h.p.name)}</b>${h.p.origin?' · '+xmlEsc(h.p.origin):''}${h.p.loc?' · '+xmlEsc(h.p.loc):''}`;
+  if(h.kind==='identico'||h.kind==='complementare inverso')
+    return `<span class="pill ok">già in laboratorio</span> <span class="hint">${dove} — ${h.kind}</span>`;
+  if(h.kind.startsWith('versione a saturazione'))
+    return `<span class="pill bad">da ordinare</span> <span class="hint">esiste la versione degenerata ${dove}, ma darebbe l'intera libreria invece di questo singolo mutante</span>`;
+  return `<span class="pill warn">da ordinare</span> <span class="hint">simile a ${dove} (${h.kind})</span>`;
+}
+function primerCard(line, targets, res, opt){
+  const base=targets.map(t=>t.label).join('+').replace(/[^A-Za-z0-9+]/g,'');
+  const nameF=base+'_F', nameR=targets[0].label.replace(/[^A-Za-z0-9]/g,'')+'_R';
+  const refCheck=targets.map(t=>`${t.refAA}${t.res}`).join(', ');
+  const warn = targets.some(t=>/^[A-Z]/.test(t.label) && t.label[0]!==t.refAA && /^[A-Z]\d/.test(t.label))
+    ? `<div><span class="pill warn">attenzione</span> <span class="hint">nel riferimento la posizione è ${refCheck} — controlla la numerazione</span></div>` : '';
+  const f=res.fwd, r=res.rev;
+  const seqHtml = `<span class="up">${f.up}</span><span class="mut">${f.core}</span><span class="dn">${f.dn}</span>`;
+  const altsHtml = (alts,name) => !alts || !alts.length ? '' :
+    `<div class="hint" style="margin-top:3px">varianti (braccio allungato o accorciato): ${alts.map(a=>
+      `<button class="btn sec sm" data-alt="${xmlEsc(a.primer)}" data-name="${xmlEsc(name)}" title="${xmlEsc(a.primer)}">${a.primer.length} nt · braccio ${a.tm.toFixed(1)} °C</button>`).join(' ')}</div>`;
+  const posHits = findByPosition(targets[0].res);
+  const posHtml = posHits.length
+    ? `<details style="margin-top:6px"><summary>${posHits.length} primer in inventario con la posizione ${targets[0].res}</summary>
+       <table><tbody>${posHits.map(p=>`<tr><td><b>${xmlEsc(p.name)}</b></td><td class="mono" style="font-size:12px">${xmlEsc(p.seq)}</td><td class="hint">${xmlEsc(p.origin||'')}</td></tr>`).join('')}</tbody></table></details>`
+    : '';
+  return `<div class="card">
+    <h4>${xmlEsc(line)} &nbsp;<span class="hint">riferimento: ${xmlEsc(refCheck)} · sovrapposizione ${res.overlap} nt · regola ${opt.rule}</span>
+      ${targets.some(t=>t.fromSeq)?`<span class="pill ok" title="${xmlEsc(targets.filter(t=>t.fromSeq).map(t=>t.label+' = '+t.codon).join(', '))}">codone dal sequenziamento</span>`:''}</h4>
+    ${warn}
+    <div style="margin:8px 0">
+      <div><b>${xmlEsc(nameF)}</b> &nbsp;<span class="hint">${f.seq.length} nt · ${gcPct(f.anchorSeq)}% GC sul braccio ${f.anchorSide}</span></div>
+      <div class="primerseq">${seqHtml}</div>
+      <div class="hint">Tm intero primer: ${tmTxt(f.tm)} &nbsp;·&nbsp; Tm braccio ${f.anchorSide}: <b>${tmTxt(f.anchorTm)}</b></div>
+      <div style="margin-top:4px">${invBadge(f.seq)}
+        <button class="btn sec sm" data-add="${xmlEsc(f.seq)}" data-name="${xmlEsc(nameF)}">+ lista d'ordine</button>
+        <button class="btn sec sm" data-copy="${xmlEsc(f.seq)}">copia</button></div>
+      ${altsHtml(f.alts, nameF)}
+    </div>
+    <div style="margin:8px 0;border-top:1px solid var(--line);padding-top:8px">
+      <div><b>${xmlEsc(nameR)}</b> &nbsp;<span class="hint">reverse non mutagenico · ${r.seq.length} nt · ${gcPct(r.seq)}% GC</span></div>
+      <div class="primerseq">${r.seq}</div>
+      <div class="hint">Tm: <b>${tmTxt(r.tm)}</b> &nbsp;·&nbsp; appaia la regione ${res.startNt-r.seq.length+1}–${res.startNt} del riferimento</div>
+      <div style="margin-top:4px">${invBadge(r.seq)}
+        <button class="btn sec sm" data-add="${xmlEsc(r.seq)}" data-name="${xmlEsc(nameR)}">+ lista d'ordine</button>
+        <button class="btn sec sm" data-copy="${xmlEsc(r.seq)}">copia</button></div>
+      ${altsHtml(r.alts, nameR)}
+    </div>
+    ${posHtml}
+  </div>`;
+}
+function bindCardButtons(){
+  $$('#dOut [data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.copy);flash('Copiato.');});
+  $$('#dOut [data-alt]').forEach(b=>b.onclick=()=>{
+    const seq=b.dataset.alt;
+    ORDER.push({name:b.dataset.name+'_'+seq.length+'nt', seq, scale:'25 nmol', purif:'Standard desalting'});
+    DB.set('order',ORDER); renderOrder(); flash(`Variante da ${seq.length} nt aggiunta alla lista d'ordine.`);
+  });
+  $$('#dOut [data-add]').forEach(b=>b.onclick=()=>{
+    ORDER.push({name:b.dataset.name, seq:b.dataset.add, scale:'25 nmol', purif:'Standard desalting'});
+    DB.set('order',ORDER); renderOrder(); flash('Aggiunto alla lista d\'ordine.');
+  });
+}
+/* =========================================================================
+   12b. Combinatoria dai sequenziamenti
+   ========================================================================= */
+let CB={pool:[], mother:null, variants:[], primers:[]};
+
+/**
+ * Raggruppa le mutazioni che possono stare in un solo primer mutagenico.
+ * Il criterio è la distanza dalla PRIMA mutazione del gruppo, non da quella precedente:
+ * il primer parte 15 nt prima della prima tripletta mutata e deve arrivare a coprire l'ultima,
+ * quindi conta l'estensione totale. Così 18 e 22, distanti 4 residui, stanno in un primer solo
+ * e condividono il reverse della sola 18, come dev'essere.
+ */
+function clusterMuts(muts, span){
+  const s=[...muts].sort((a,b)=>a.res-b.res);
+  if(!s.length) return [];
+  const out=[]; let cur=[s[0]];
+  for(let i=1;i<s.length;i++){
+    if(s[i].res-cur[0].res<=span) cur.push(s[i]);
+    else { out.push(cur); cur=[s[i]]; }
+  }
+  out.push(cur); return out;
+}
+/** Quanti residui può coprire un primer, dati blocco fisso e lunghezza massima. */
+function maxClusterSpan(block, maxLen){
+  return Math.max(0, Math.floor((maxLen - block - 12)/3) - 1);
+}
+/** Applica un gruppo di mutazioni a un templato, restituendo la nuova sequenza. */
+function applyMuts(tpl, cdsStart, muts){
+  let s=tpl;
+  for(const m of muts){
+    const p=cdsStart+(m.res-1)*3;
+    s=s.slice(0,p)+m.codon+s.slice(p+3);
+  }
+  return s;
+}
+function cbRefreshMother(){
+  const sel=$('#cbMother');
+  sel.innerHTML = READS.length
+    ? READS.map((r,i)=>`<option value="${i}">${xmlEsc(r.name)}</option>`).join('')
+    : '<option value="">— nessun sequenziamento caricato —</option>';
+}
+/** Legge le mutazioni di tutte le letture e costruisce il pool selezionabile. */
+function cbScan(){
+  try{ cbScanInner(); }
+  catch(e){
+    $('#cbPool').innerHTML=`<span class="pill bad">errore nella lettura delle mutazioni</span>
+      <div class="hint mono" style="margin-top:6px">${xmlEsc(e&&e.message?e.message:String(e))}</div>`;
+    $('#cbStatus').textContent='';
+  }
+}
+function cbScanInner(){
+  const ref=REFS[+$('#dRef').value];
+  const say=(cls,msg)=>{ $('#cbPool').innerHTML=`<span class="pill ${cls}">${msg}</span>`; $('#cbStatus').textContent=''; };
+  if(!ref){ say('warn','Scegli una sequenza di riferimento nella scheda Sequenze, poi torna qui.'); return; }
+  if(!READS.length){ say('warn','Nessun file .ab1 caricato: trascinali nella scheda Sequenziamento.'); return; }
+  ensureAligned(ref);
+  const male=READS.filter(r=>!r.cache||!r.cache.buono);
+  if(male.length===READS.length){
+    say('bad','Nessuna lettura si allinea bene a <b>'+xmlEsc(ref.name)+'</b>: con ogni probabilità è la sequenza di riferimento sbagliata.'); return;
+  }
+  const thr=+$('#cbQ').value||30, sil=$('#cbSilent').checked;
+  const mi=+$('#cbMother').value;
+  CB.mother=READS[mi]||null;
+  const fixed=readMutations(CB.mother, thr, sil);
+  const fixedKeys=new Set(fixed.map(m=>m.key));
+  const fixedRes=new Set(fixed.map(m=>m.res));
+  // pool: tutte le mutazioni degli altri cloni che la madre non ha già
+  const seen=new Map(), escluse=new Map();
+  READS.forEach((r,i)=>{
+    if(i===mi) return;
+    for(const m of readMutations(r, thr, sil)){
+      if(fixedKeys.has(m.key)) continue;
+      // un residuo che la madre ha già mutato non si può mutare di nuovo: sarebbe un'alternativa, non un'aggiunta
+      const dest = fixedRes.has(m.res) ? escluse : seen;
+      if(!dest.has(m.key)) dest.set(m.key, {...m, fonti:[]});
+      dest.get(m.key).fonti.push(r.name);
+    }
+  });
+  CB.pool=[...seen.values()].sort((a,b)=>a.res-b.res);
+  CB.escluse=[...escluse.values()].sort((a,b)=>a.res-b.res);
+  // coppie incompatibili: stesso residuo, due codoni diversi
+  CB.incompatibili=[];
+  for(let i=0;i<CB.pool.length;i++) for(let j=i+1;j<CB.pool.length;j++)
+    if(CB.pool[i].res===CB.pool[j].res) CB.incompatibili.push([CB.pool[i],CB.pool[j]]);
+  const fixedHtml = fixed.length
+    ? fixed.map(m=>`<span class="pill info">${xmlEsc(m.label)} <span class="mono">${m.refCodon}→${m.codon}</span></span>`).join(' ')
+    : '<span class="pill warn">la madre non ha mutazioni: sarà il semplice riferimento</span>';
+  $('#cbPool').innerHTML=`
+    <div style="margin-bottom:8px"><b>Mutazione fissa</b> (dalla madre ${xmlEsc(CB.mother?CB.mother.name:'—')}): ${fixedHtml}</div>
+    <div><b>Mutazioni disponibili</b> — togli la spunta a quelle che non vuoi combinare</div>
+    ${CB.pool.length? `<table><thead><tr><th></th><th>Mutazione</th><th>Codone</th><th class="num">Q</th><th>Vista in</th></tr></thead><tbody>${
+      CB.pool.map((m,i)=>`<tr><td><input type="checkbox" data-pool="${i}" checked></td>
+        <td><b>${xmlEsc(m.label)}</b> <span class="hint">${AA3[m.refAA]||''} → ${AA3[m.obsAA]||''}${m.silent?' · silente':''}</span></td>
+        <td class="mono">${m.refCodon} → <b>${m.codon}</b></td>
+        <td class="num">${m.q}</td>
+        <td class="hint">${xmlEsc(m.fonti.join(', '))}</td></tr>`).join('')}</tbody></table>`
+      : `<div style="margin-top:6px"><span class="pill warn">niente da combinare</span>
+         <div class="hint" style="margin-top:4px">Gli altri ${READS.length-1} sequenziamenti non portano mutazioni diverse da quelle della madre.
+         Possibili motivi: ${CB.escluse.length?`<b>${CB.escluse.length} mutazioni sono state escluse</b> perché su residui già mutati dalla madre; `:''}
+         la qualità minima è ${thr} e sopra quella soglia non resta nulla${sil?'':'; i cambi silenti sono esclusi (c\'è la spunta qui sopra)'};
+         oppure gli altri cloni sono parentali. Controlla il riepilogo nella scheda Sequenziamento.</div></div>`}
+    ${CB.escluse.length? `<div class="hint" style="margin-top:8px"><span class="pill warn">escluse</span>
+      ${CB.escluse.map(m=>`<b>${xmlEsc(m.label)}</b>`).join(', ')} —
+      la madre ha già mutato ${CB.escluse.length>1?'quei residui':'quel residuo'}, quindi ${CB.escluse.length>1?'sarebbero alternative':'sarebbe un\'alternativa'}
+      alla mutazione fissa, non ${CB.escluse.length>1?'aggiunte':'un\'aggiunta'}.</div>`:''}
+    ${CB.incompatibili.length? `<div class="hint" style="margin-top:6px"><span class="pill info">mai insieme</span>
+      ${CB.incompatibili.map(([a,b])=>`${xmlEsc(a.label)} e ${xmlEsc(b.label)}`).join('; ')} — stesso residuo.
+      Le combinazioni che le contengono entrambe non vengono generate.</div>`:''}`;
+  CB.fixed=fixed;
+  $('#cbStatus').textContent=`${CB.pool.length} mutazioni disponibili`;
+}
+/** Genera tutte le combinazioni e i primer necessari. */
+function cbGenerate(){
+  try{ cbGenerateInner(); }
+  catch(e){
+    $('#cbOut').innerHTML=`<span class="pill bad">errore nella generazione</span>
+      <div class="hint mono" style="margin-top:6px">${xmlEsc(e&&e.message?e.message:String(e))}</div>`;
+  }
+}
+function cbGenerateInner(){
+  const ref=REFS[+$('#dRef').value];
+  const bad=m=>{ $('#cbOut').innerHTML=`<span class="pill bad">${m}</span>`; };
+  if(!ref){ bad('Manca la sequenza di riferimento.'); return; }
+  if(!CB.mother){ bad('Nessun plasmide madre: carica i .ab1 e premi "Rileggi le mutazioni".'); return; }
+  const chosen=[...document.querySelectorAll('#cbPool [data-pool]')].filter(c=>c.checked).map(c=>CB.pool[+c.dataset.pool]);
+  if(!chosen.length){ bad('Nessuna mutazione selezionata da combinare con quella della madre.'); return; }
+  const maxN=Math.min(+$('#cbMax').value||4, chosen.length);
+  const spanMax=maxClusterSpan(+$('#dOverlap').value||15, +$('#dMax').value||60);
+  const span=Math.min(+$('#cbCluster').value||8, spanMax);
+  CB.spanUsato=span; CB.spanMax=spanMax;
+  const cdsStart=ref.cds-1;
+  const opt={rule:$('#dRule').value, tmTarget:+$('#dTm').value, block:+$('#dOverlap').value,
+             maxLen:+$('#dMax').value, tmOpt:tmOpts()};
+  // templato di partenza = il plasmide madre, cioè il riferimento con le sue sostituzioni
+  const T0 = CB.mother.cache && CB.mother.cache.c ? CB.mother.cache.c.obsSeq : ref.seq;
+  if(T0.slice(cdsStart, CALLcdsEnd(ref)).includes('-')){
+    $('#cbOut').innerHTML='<span class="pill bad">Il plasmide madre ha una delezione dentro il CDS: controlla il sequenziamento.</span>';
+    return;
+  }
+  // tutte le combinazioni di dimensione 1..maxN, scartando quelle impossibili
+  const combos=[];
+  const rec=(start, acc)=>{
+    if(acc.length){ combos.push([...acc]); }
+    if(acc.length>=maxN) return;
+    for(let i=start;i<chosen.length;i++){
+      if(acc.some(m=>m.res===chosen[i].res)) continue;   // stesso residuo: incompatibili
+      acc.push(chosen[i]); rec(i+1, acc); acc.pop();
+    }
+  };
+  rec(0, []);
+  if(combos.length>2000){ flash('Troppe combinazioni: abbassa il massimo per variante.'); return; }
+  // cache dei primer: dipendono dal gruppo e dal contesto locale del templato
+  const cache=new Map();
+  const primers=new Map();                 // sequenza -> {name, role, seq, muts}
+  const variants=[];
+  for(const combo of combos){
+    const clusters=clusterMuts(combo, span);
+    let tpl=T0, ok=true;
+    const rounds=[], applied=[];
+    for(const cl of clusters){
+      const a=cdsStart+(cl[0].res-1)*3, b=cdsStart+(cl[cl.length-1].res-1)*3+3;
+      const key=cl.map(m=>m.res+m.codon).join(',')+'|'+tpl.slice(Math.max(0,a-70), b+70);
+      let got=cache.get(key);
+      if(!got){
+        const targets=cl.map(m=>({res:m.res, codon:m.codon, label:m.label, aa:m.obsAA,
+          refCodon:tpl.slice(cdsStart+(m.res-1)*3, cdsStart+(m.res-1)*3+3), refAA:m.refAA}));
+        const d=designPrimers(tpl, cdsStart, targets, opt);
+        if(d.error){ got={error:d.error}; }
+        else {
+          // mutazioni già installate che cadono dentro i primer: cambiano la sequenza,
+          // quindi devono comparire nel nome, altrimenti due primer diversi si chiamerebbero uguale
+          const fStart=d.startNt-d.fwd.up.length, fEnd=d.endNt+d.fwd.dn.length;
+          const rStart=d.startNt-d.rev.seq.length;
+          const dentro=m=>{const p=cdsStart+(m.res-1)*3; return p+3>Math.min(fStart,rStart) && p<fEnd;};
+          const bg=applied.filter(dentro);
+          const sfx=bg.length? '_su_'+bg.map(m=>m.label.replace('=','')).join('_') : '';
+          const base=cl.map(m=>m.label.replace('=','')).join('_');
+          got={ F:{name:base+sfx+'_F', seq:d.fwd.seq, tm:d.fwd.anchorTm, role:'mutagenico F', bg:bg.map(m=>m.label)},
+                R:{name:`${cl[0].refAA}${cl[0].res}${sfx}_R`, seq:d.rev.seq, tm:d.rev.tm, role:'interno R', bg:bg.map(m=>m.label)},
+                overlap:d.overlap };
+        }
+        cache.set(key, got);
+      }
+      if(got.error){ ok=false; rounds.push({error:got.error, muts:cl}); break; }
+      rounds.push({muts:cl, F:got.F, R:got.R});
+      const gruppo=cl.map(m=>m.label.replace('=','')).join('+');
+      for(const pr of [got.F, got.R]){
+        if(!primers.has(pr.seq)) primers.set(pr.seq, {...pr, usi:0, gruppi:new Set(), varianti:[]});
+        const e=primers.get(pr.seq);
+        e.usi++; e.gruppi.add(gruppo);
+      }
+      rounds[rounds.length-1].gruppo=gruppo;
+      tpl=applyMuts(tpl, cdsStart, cl);
+      applied.push(...cl);
+    }
+    variants.push({combo, clusters, rounds, ok,
+      nome:[...(CB.fixed||[]).map(m=>m.label.replace('=','')), ...combo.map(m=>m.label.replace('=',''))].join('+'),
+      aggiunte:combo.map(m=>m.label.replace('=','')).join('+')});
+  }
+  variants.sort((a,b)=>a.combo.length-b.combo.length || a.nome.localeCompare(b.nome));
+  // per ogni primer, in quali varianti va usato
+  for(const v of variants){
+    if(!v.ok) continue;
+    for(const r of v.rounds) for(const pr of [r.F, r.R]){
+      const e=primers.get(pr.seq); if(e && !e.varianti.includes(v.nome)) e.varianti.push(v.nome);
+    }
+  }
+  CB.variants=variants;
+  CB.primers=[...primers.values()]
+    .map(p=>({...p, gruppi:[...p.gruppi].sort()}))
+    .sort((a,b)=>b.varianti.length-a.varianti.length || a.name.localeCompare(b.name));
+  cbRender();
+}
+function CALLcdsEnd(ref){
+  for(let i=ref.cds-1;i+2<ref.seq.length;i+=3){
+    const c=ref.seq.slice(i,i+3).toUpperCase();
+    if(c==='TAA'||c==='TAG'||c==='TGA') return i+3;
+  }
+  return ref.seq.length;
+}
+function cbRender(){
+  const nuovi=CB.primers.filter(p=>!findInInventory(p.seq).some(h=>h.kind==='identico'));
+  const perLivello={};
+  for(const v of CB.variants){ const n=v.combo.length+1; perLivello[n]=(perLivello[n]||0)+1; }
+  const livelli=Object.entries(perLivello).map(([n,c])=>`${c} a ${n} mutazioni`).join(', ');
+  // controllo: ogni mutazione elencata deve essere davvero installata da un primer
+  const guasti=[];
+  for(const v of CB.variants){
+    if(!v.ok) continue;
+    const fatte=new Set();
+    for(const r of v.rounds) for(const m of r.muts) fatte.add(m.res+':'+m.codon);
+    for(const m of v.combo) if(!fatte.has(m.res+':'+m.codon)) guasti.push(`${v.nome} → ${m.label}`);
+  }
+  const fissaTxt=(CB.fixed&&CB.fixed.length)
+    ? `<div class="hint" style="margin-top:6px">La mutazione fissa
+       ${CB.fixed.map(m=>`<b>${xmlEsc(m.label.replace('=',''))}</b>`).join(', ')} <b>non ha un primer</b>:
+       è già nel plasmide madre, che userai come templato di partenza. I primer qui sotto sono disegnati su quel templato,
+       quindi la portano già nei bracci.</div>` : '';
+  $('#cbOut').innerHTML=`
+    <div class="card">
+      <h4>${CB.variants.length} varianti da costruire — ${livelli}</h4>
+      <div>Servono <b>${CB.primers.length}</b> primer distinti in tutto, di cui
+        <b>${nuovi.length}</b> da ordinare e ${CB.primers.length-nuovi.length} già in laboratorio.</div>
+      ${fissaTxt}
+      ${guasti.length?`<div style="margin-top:6px"><span class="pill bad">controllo fallito</span>
+        <span class="hint">mutazioni senza primer: ${xmlEsc(guasti.join(', '))}</span></div>`
+        :`<div class="hint" style="margin-top:6px"><span class="pill ok">controllo superato</span>
+        ogni mutazione di ogni variante è installata da un primer.</div>`}
+      <div class="sticky-actions" style="margin-top:8px">
+        <button class="btn sm" id="cbAddAll">Aggiungi i ${nuovi.length} mancanti alla lista d'ordine</button>
+        <button class="btn sec sm" id="cbXlsx">Esporta tutto in .xlsx</button>
+      </div>
+    </div>
+    <h4 style="margin:12px 0 6px">Primer necessari</h4>
+    <table><thead><tr><th>Nome</th><th>Ruolo</th><th>Sequenza</th><th class="num">nt</th><th class="num">Tm braccio</th><th>Installa</th><th>Serve per queste varianti</th><th>Inventario</th></tr></thead><tbody>${
+      CB.primers.map(p=>`<tr>
+        <td><b>${xmlEsc(p.name)}</b></td>
+        <td class="hint">${p.role}${p.bg&&p.bg.length?`<br><span class="pill info" title="questa mutazione cade dentro il primer e ne cambia la sequenza">su ${xmlEsc(p.bg.join(', ').replace(/=/g,''))}</span>`:''}</td>
+        <td class="mono" style="font-size:12px;word-break:break-all">${xmlEsc(p.seq)}</td>
+        <td class="num">${p.seq.length}</td>
+        <td class="num">${p.tm&&!p.tm.tooMany?p.tm.mean.toFixed(1):'—'}</td>
+        <td>${p.gruppi.map(g=>`<span class="pill info">${xmlEsc(g)}</span>`).join(' ')}</td>
+        <td class="hint">${p.varianti.length===1
+            ? xmlEsc(p.varianti[0])
+            : `<b>${p.varianti.length} varianti</b><br>${p.varianti.map(v=>xmlEsc(v)).join('<br>')}`}</td>
+        <td>${invBadge(p.seq)}</td></tr>`).join('')}</tbody></table>
+    <h4 style="margin:14px 0 6px">Varianti</h4>
+    <table><thead><tr><th>Variante</th><th class="num">mut.</th><th class="num">round</th><th>Primer da usare, nell'ordine</th></tr></thead><tbody>${
+      CB.variants.map(v=>`<tr>
+        <td><b>${xmlEsc(v.nome)}</b></td>
+        <td class="num">${v.combo.length+(CB.fixed?CB.fixed.length:0)}</td>
+        <td class="num">${v.ok?v.rounds.length:'—'}</td>
+        <td>${v.ok
+          ? v.rounds.map((r,i)=>`<span class="pill info" title="${xmlEsc(r.F.seq)}">${i+1}. ${xmlEsc(r.F.name)} + ${xmlEsc(r.R.name)}</span>`).join(' ')
+          : `<span class="pill bad">${xmlEsc(v.rounds[v.rounds.length-1].error||'non progettabile')}</span>`}</td></tr>`).join('')}</tbody></table>`;
+  $('#cbAddAll').onclick=()=>{
+    for(const p of nuovi) ORDER.push({name:p.name, seq:p.seq, scale:'25 nmol', purif:'Standard desalting'});
+    DB.set('order',ORDER); renderOrder(); flash(`${nuovi.length} primer aggiunti alla lista d'ordine.`);
+  };
+  $('#cbXlsx').onclick=()=>{
+    const rows=[['— PRIMER —'],['Nome','Ruolo','Sequenza','nt','Tm braccio','Installa','N. varianti','Varianti','In laboratorio']];
+    for(const p of CB.primers){
+      const h=findInInventory(p.seq).find(x=>x.kind==='identico');
+      rows.push([p.name,p.role,p.seq,p.seq.length,
+        p.tm&&!p.tm.tooMany?Math.round(p.tm.mean*10)/10:'',
+        p.gruppi.join(' / '), p.varianti.length, p.varianti.join('  '), h?h.p.name:'da ordinare']);
+    }
+    rows.push([],['— VARIANTI —'],['Variante','N. mutazioni','N. round','Primer nell\'ordine']);
+    for(const v of CB.variants){
+      rows.push([v.nome, v.combo.length+(CB.fixed?CB.fixed.length:0), v.ok?v.rounds.length:'',
+        v.ok? v.rounds.map((r,i)=>`${i+1}) ${r.F.name}+${r.R.name}`).join('  ') : 'non progettabile']);
+    }
+    download(xlsxBlob('Combinatoria',rows),'combinatoria_mutanti.xlsx');
+  };
+}
+$('#cbScan').onclick=cbScan;
+$('#cbGo').onclick=cbGenerate;
+['#cbQ','#cbSilent','#cbMother'].forEach(s=>$(s).addEventListener('change',cbScan));
+
+function renderOrder(){
+  const el=$('#orderBox');
+  if(!ORDER.length){el.innerHTML='<div class="hint">Vuota. Aggiungi primer dalle schede progettate qui sopra.</div>';return;}
+  el.innerHTML=`<table><thead><tr><th>Nome</th><th>Sequenza</th><th class="num">nt</th><th>Scala</th><th>Purificazione</th><th>Stato inventario</th><th></th></tr></thead><tbody>${
+    ORDER.map((o,i)=>{
+      const h=findInInventory(o.seq);
+      return `<tr><td><b>${xmlEsc(o.name)}</b></td><td class="mono" style="font-size:12px">${xmlEsc(o.seq)}</td>
+      <td class="num">${o.seq.length}</td><td>${xmlEsc(o.scale)}</td><td>${xmlEsc(o.purif)}</td>
+      <td>${h.length?`<span class="pill warn">già presente (${xmlEsc(h[0].p.name)})</span>`:`<span class="pill info">nuovo</span>`}</td>
+      <td><button class="btn sec sm" data-del="${i}">×</button></td></tr>`;
+    }).join('')}</tbody></table>`;
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ORDER.splice(+b.dataset.del,1);DB.set('order',ORDER);renderOrder();});
+}
+$('#ordClear').onclick=()=>{if(confirm('Svuotare la lista?')){ORDER=[];DB.set('order',ORDER);renderOrder();}};
+$('#ordCsv').onclick=()=>{
+  const rows=[['Name','Sequence','Scale','Purification'],...ORDER.map(o=>[o.name,o.seq,o.scale,o.purif])];
+  download(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}),'ordine_primer.csv');
+};
+$('#ordXlsx').onclick=()=>{
+  const rows=[['Primer name','Sequence','nt','Tm (°C)','%GC','Scala','Purificazione']];
+  for(const o of ORDER){ const t=nebTm(o.seq,tmOpts());
+    rows.push([o.name,o.seq,o.seq.length, t&&!t.tooMany?Math.round(t.mean*10)/10:'', gcPct(o.seq), o.scale, o.purif]); }
+  download(xlsxBlob('Ordine',rows),'ordine_primer.xlsx');
+};
+$('#ordToInv').onclick=()=>{
+  let n=0;
+  for(const o of ORDER){
+    if(findInInventory(o.seq).some(h=>h.kind==='identico')) continue;
+    const t=nebTm(o.seq,tmOpts());
+    INV.push({id:'u'+Date.now()+'_'+(n++), name:o.name, seq:o.seq,
+      tm:t&&!t.tooMany?Math.round(t.mean*10)/10:null, note:'', origin:'ordinato da PrimerLab',
+      status:'ordinato', loc:'', added:new Date().toISOString().slice(0,10)});
+  }
+  invSave(); renderInv(); flash(`${n} primer aggiunti all'inventario come "ordinato".`);
+};
+
+/* =========================================================================
+   13. UI — inventario
+   ========================================================================= */
+function renderInv(){
+  const q=$('#invQ').value.trim().toUpperCase();
+  const dir=$('#invDir').value, st=$('#invSt').value;
+  let rows=INV.filter(p=>{
+    if(dir && dirOf(p)!==dir) return false;
+    if(st && (p.status||'disponibile')!==st) return false;
+    if(!q) return true;
+    // una query di soli numeri = posizione del residuo, confronto esatto (così "20" non pesca V208x)
+    if(/^\d+$/.test(q)) return posOf(p)===+q;
+    const hay=[p.name,p.seq,p.note,p.origin,p.loc].join(' ').toUpperCase();
+    if(hay.includes(q)) return true;
+    const rq=rc(q.replace(/[^ACGTN]/g,''));
+    if(rq.length>7 && (p.seq||'').toUpperCase().includes(rq)) return true;
+    return false;
+  });
+  $('#invCount').textContent = INV.length
+    ? `${rows.length} di ${INV.length} primer`
+    : 'Inventario vuoto. Collega qui sotto l\u2019Excel condiviso del gruppo per vederlo.';
+  const tb=$('#invTable tbody'); tb.innerHTML='';
+  for(const p of rows){
+    const t=p.tm ?? (()=>{const x=nebTm(p.seq,tmOpts());return x&&!x.tooMany?Math.round(x.mean*10)/10:null;})();
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><b>${xmlEsc(p.name)}</b></td>
+      <td class="mono" style="font-size:12px;max-width:380px;word-break:break-all">${xmlEsc(p.seq)}</td>
+      <td class="num">${(p.seq||'').length}</td>
+      <td class="num">${t??'—'}</td>
+      <td class="num">${gcPct(p.seq||'')}</td>
+      <td><select data-st="${p.id}">${['disponibile','ordinato','esaurito'].map(s=>`<option ${((p.status||'disponibile')===s)?'selected':''}>${s}</option>`).join('')}</select></td>
+      <td><input type="text" data-loc="${p.id}" value="${xmlEsc(p.loc||'')}" placeholder="box / pos" style="width:110px"></td>
+      <td class="hint">${xmlEsc(p.origin||'')}</td>
+      <td class="hint">${xmlEsc(p.note||'')}</td>
+      <td class="sticky-actions"><button class="btn sec sm" data-cp="${xmlEsc(p.seq)}">copia</button><button class="btn sec sm" data-rm="${p.id}">×</button></td>`;
+    tb.appendChild(tr);
+  }
+  tb.querySelectorAll('[data-st]').forEach(s=>s.onchange=()=>{const p=INV.find(x=>x.id===s.dataset.st);p.status=s.value;p.upd=nowStamp();invSave();});
+  tb.querySelectorAll('[data-loc]').forEach(s=>s.onchange=()=>{const p=INV.find(x=>x.id===s.dataset.loc);p.loc=s.value;p.upd=nowStamp();invSave();});
+  tb.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.cp);flash('Copiato.');});
+  tb.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
+    if(!confirm('Eliminare questo primer?'))return;
+    INV=INV.filter(x=>x.id!==b.dataset.rm); invSave(); renderInv();
+  });
+}
+['#invQ','#invDir','#invSt'].forEach(s=>$(s).addEventListener('input',renderInv));
+if(!SEED_PRIMERS.length){ const b=$('#invSeed'); if(b&&b.parentElement) b.parentElement.style.display='none'; }
+$('#invAdd').onclick=()=>{
+  const name=prompt('Nome del primer:'); if(!name)return;
+  const seq=(prompt('Sequenza 5′→3′:')||'').toUpperCase().replace(/[^ACGTRYSWKMBDHVN]/g,'');
+  if(!seq)return;
+  INV.unshift({id:'u'+Date.now(),name,seq,tm:null,note:'',origin:'inserito a mano',status:'disponibile',loc:'',
+    added:new Date().toISOString().slice(0,10), upd:nowStamp()});
+  invSave(); renderInv();
+};
+$('#invSeed').onclick=()=>{ if(!confirm('Sostituire l\'inventario con i 163 primer dei file Excel di partenza? Le modifiche fatte andranno perse.'))return;
+  seedInventory(true); renderInv(); flash('Inventario ripristinato.'); };
+$('#invExport').onclick=()=>{
+  const rows=[['Primer name','Sequence','nt','Tm (°C)','%GC','Stato','Posizione','Origine','Note']];
+  for(const p of INV){
+    const t=p.tm ?? (()=>{const x=nebTm(p.seq,tmOpts());return x&&!x.tooMany?Math.round(x.mean*10)/10:'';})();
+    rows.push([p.name,p.seq,(p.seq||'').length,t||'',gcPct(p.seq||''),p.status||'disponibile',p.loc||'',p.origin||'',p.note||'']);
+  }
+  download(xlsxBlob('Inventario',rows),'inventario_primer.xlsx');
+};
+/* ---- Import inventario da Excel/CSV: colonne riconosciute da sole + anteprima ---- */
+const DNA_RE=/^[ACGTRYSWKMBDHVN]{8,}$/;
+function escH(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function cleanSeq(v){return String(v==null?'':v).toUpperCase().replace(/[\s\-_]/g,'');}
+
+/** Cerca una riga di intestazione e ne ricava le colonne di nome, sequenza e Tm. */
+function detectHeader(rows){
+  for(let i=0;i<Math.min(rows.length,15);i++){
+    const r=rows[i]; let ni=-1,si=-1,ti=-1;
+    for(let c=0;c<r.length;c++){
+      const t=String(r[c]==null?'':r[c]).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      if(!t) continue;
+      if(si<0 && /^(sequence|sequenza|seq|oligo)\b/.test(t)) {si=c;continue;}
+      if(ni<0 && /\b(name|nome)\b/.test(t)) {ni=c;continue;}
+      if(ti<0 && /^tm\b|melting/.test(t)) {ti=c;continue;}
+    }
+    if(si>=0 && ni>=0) return {ni,si,ti,row:i};
+  }
+  return null;
+}
+
+/** Quanto una cella somiglia al nome di un primer. */
+function nameScore(t){
+  if(!t) return -99;
+  let s=0;
+  if(/\s/.test(t)) s-=3; else s+=3;
+  if(/_(f|r)\b|_(for|rev)\b/i.test(t)) s+=2;
+  if(/\d/.test(t)) s+=2;
+  if(t.length>=3 && t.length<=40) s+=1;
+  if(/\d\s*(nmol|pmol|µ|u)?(m|l|g)\b|nmol|pmol|scala|scale/i.test(t)) s-=4;
+  if(/^(tm|gc|note|notes|nota|n°|#)$/i.test(t)) s-=4;
+  return s;
+}
+
+/** Ricava nome, sequenza, Tm e note da una riga, con o senza intestazione. */
+function parseInvRow(row, hdr){
+  let ci=-1, seq='';
+  if(hdr && hdr.si<row.length){ const s=cleanSeq(row[hdr.si]); if(DNA_RE.test(s)){ci=hdr.si;seq=s;} }
+  if(ci<0) for(let i=0;i<row.length;i++){const s=cleanSeq(row[i]); if(DNA_RE.test(s)){ci=i;seq=s;break;}}
+  if(ci<0) return null;
+
+  let name='', ni=-1;
+  if(hdr && hdr.ni!==ci && hdr.ni<row.length){
+    const t=String(row[hdr.ni]==null?'':row[hdr.ni]).trim();
+    if(t && !DNA_RE.test(cleanSeq(t))){name=t;ni=hdr.ni;}
+  }
+  if(!name){
+    let best=-99;
+    for(let i=0;i<row.length;i++){
+      if(i===ci) continue;
+      const t=String(row[i]==null?'':row[i]).trim();
+      if(!t || DNA_RE.test(cleanSeq(t)) || /^[\d.,%\s]+$/.test(t)) continue;
+      const sc=nameScore(t);
+      if(sc>best){best=sc;name=t;ni=i;}
+    }
+  }
+  if(!name || /^primer\s*name$/i.test(name) || /^(nome|name|sequence|sequenza|seq|oligo)$/i.test(name)) return null;
+
+  let tm=null;
+  if(hdr && hdr.ti>=0 && hdr.ti<row.length){
+    const n=parseFloat(String(row[hdr.ti]).replace(',','.'));
+    if(!isNaN(n) && n>20 && n<100) tm=n;
+  }
+  const notes=[];
+  for(let i=0;i<row.length;i++){
+    if(i===ci || i===ni || (hdr && hdr.ti>=0 && i===hdr.ti && tm!==null)) continue;
+    const t=String(row[i]==null?'':row[i]).trim();
+    if(!t) continue;
+    const n=parseFloat(t.replace(',','.'));
+    if(/^[\d.,]+%?$/.test(t) && !isNaN(n)){
+      if(tm===null && n>40 && n<80 && !/%/.test(t)){tm=n;continue;}
+      notes.push('GC '+Math.round(n<=1?n*100:n)+'%'); continue;
+    }
+    notes.push(t);
+  }
+  return {name, seq, tm, note:notes.join('; ')};
+}
+
+async function invReadFiles(list){
+  const trovati=[], problemi=[];
+  for(const f of list){
+    try{
+      let sheets;
+      if(/\.csv$/i.test(f.name)){
+        const txt=await f.text();
+        sheets=[{name:'', rows:txt.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(/[,;\t]/).map(c=>c.replace(/^"|"$/g,'')))}];
+      } else sheets=await readXlsx(f);
+      let n=0;
+      for(const sh of sheets){
+        const hdr=detectHeader(sh.rows);
+        sh.rows.forEach((row,ri)=>{
+          if(hdr && ri<=hdr.row) return;
+          const p=parseInvRow(row,hdr); if(!p) return;
+          p.origin=f.name+(sh.name?' · '+sh.name:''); trovati.push(p); n++;
+        });
+      }
+      if(!n) problemi.push(f.name+': nessuna sequenza di DNA riconosciuta');
+    }catch(err){ problemi.push(f.name+': '+err.message); }
+  }
+  return {trovati, problemi};
+}
+
+function invClassify(trovati){
+  const nuovi=[], gia=[], seqDoppia=[], nomeDoppio=[]; const visti=new Set();
+  for(const p of trovati){
+    const k=p.name+'|'+p.seq;
+    if(visti.has(k)){gia.push(p);continue;} visti.add(k);
+    if(INV.some(x=>x.name===p.name && cleanSeq(x.seq)===p.seq)){gia.push(p);continue;}
+    const ss=INV.find(x=>cleanSeq(x.seq)===p.seq);
+    const sn=INV.find(x=>x.name===p.name);
+    if(ss){p.conflitto='già in inventario come '+ss.name; seqDoppia.push(p);}
+    else if(sn){p.conflitto='nome già usato, sequenza diversa'; nomeDoppio.push(p);}
+    else nuovi.push(p);
+  }
+  return {nuovi, gia, seqDoppia, nomeDoppio};
+}
+
+function invApply(lista){
+  INV_UNDO=JSON.parse(JSON.stringify(INV));
+  const oggi=new Date().toISOString().slice(0,10);
+  lista.forEach((p,i)=>INV.push({id:'i'+Date.now()+'_'+i, name:p.name, seq:p.seq, tm:p.tm,
+    note:p.note||'', origin:p.origin, status:'disponibile', loc:'', added:oggi, upd:nowStamp()}));
+  invSave(); renderInv();
+  $('#invUndo').style.display=lista.length?'':'none';
+  flash(lista.length+' primer aggiunti all\u2019inventario.');
+}
+
+function invPreview(res, problemi){
+  const {nuovi, gia, seqDoppia, nomeDoppio}=res;
+  if(!nuovi.length && !seqDoppia.length && !nomeDoppio.length){
+    flash(problemi.length? problemi[0] : (gia.length+' primer erano gi\u00e0 tutti in inventario.'));
+    return;
+  }
+  const tab=(arr,titolo,id,acceso)=>arr.length?
+    `<div style="margin-top:14px">
+       <label style="display:flex;gap:8px;align-items:center;font-weight:600">
+         <input type="checkbox" id="${id}" ${acceso?'checked':''}> ${escH(titolo)} (${arr.length})
+       </label>
+       <div style="max-height:170px;overflow:auto;margin-top:6px;border:1px solid var(--bordo,#ddd);border-radius:6px">
+         <table style="width:100%"><tbody>${arr.map(p=>
+           `<tr><td style="white-space:nowrap">${escH(p.name)}</td>
+                <td class="mono" style="font-size:11px">${escH(p.seq)}</td>
+                <td class="num">${p.tm==null?'':p.tm}</td>
+                <td style="font-size:11px;color:#b45309">${escH(p.conflitto||'')}</td>
+                <td style="font-size:11px;opacity:.7">${escH(p.origin)}</td></tr>`).join('')}
+         </tbody></table>
+       </div>
+     </div>`:'';
+
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;'+
+    'justify-content:center;z-index:9999;padding:24px';
+  ov.innerHTML=`<div style="background:var(--sfondo,#fff);color:inherit;border-radius:10px;padding:22px;
+      max-width:900px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)">
+      <h3 style="margin:0 0 6px">Anteprima import</h3>
+      <div class="hint">Controlla cosa sta per entrare in inventario, poi conferma.
+        ${gia.length?`${gia.length===1?'Una riga era gi\u00e0 presente identica ed \u00e8 esclusa':gia.length+' righe erano gi\u00e0 presenti identiche e sono escluse'}.`:''}</div>
+      ${problemi.length?`<div class="pill warn" style="margin-top:10px">${problemi.map(escH).join(' — ')}</div>`:''}
+      ${tab(nuovi,'Primer nuovi','ipNuovi',true)}
+      ${tab(seqDoppia,'Sequenze gi\u00e0 presenti con un altro nome','ipSeq',false)}
+      ${tab(nomeDoppio,'Nomi gi\u00e0 usati con una sequenza diversa','ipNome',false)}
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+        <button class="btn sec" id="ipNo">Annulla</button>
+        <button class="btn" id="ipSi">Aggiungi</button>
+      </div></div>`;
+  document.body.appendChild(ov);
+  const chiudi=()=>ov.remove();
+  const conta=()=>{
+    let n=0;
+    if(nuovi.length && ov.querySelector('#ipNuovi').checked) n+=nuovi.length;
+    if(seqDoppia.length && ov.querySelector('#ipSeq').checked) n+=seqDoppia.length;
+    if(nomeDoppio.length && ov.querySelector('#ipNome').checked) n+=nomeDoppio.length;
+    ov.querySelector('#ipSi').textContent = n? 'Aggiungi '+n+' primer' : 'Non aggiungere niente';
+    return n;
+  };
+  ov.querySelectorAll('input[type=checkbox]').forEach(c=>c.addEventListener('change',conta));
+  conta();
+  ov.querySelector('#ipNo').onclick=chiudi;
+  ov.addEventListener('click',e=>{if(e.target===ov)chiudi();});
+  ov.querySelector('#ipSi').onclick=()=>{
+    let lista=[];
+    if(nuovi.length && ov.querySelector('#ipNuovi').checked) lista=lista.concat(nuovi);
+    if(seqDoppia.length && ov.querySelector('#ipSeq').checked) lista=lista.concat(seqDoppia);
+    if(nomeDoppio.length && ov.querySelector('#ipNome').checked) lista=lista.concat(nomeDoppio);
+    chiudi(); if(lista.length) invApply(lista);
+  };
+}
+
+async function invImportFiles(list){
+  if(!list || !list.length) return;
+  flash('Lettura di '+list.length+' file\u2026');
+  const {trovati, problemi}=await invReadFiles(list);
+  invPreview(invClassify(trovati), problemi);
+}
+
+$('#invImport').onclick=()=>$('#invFile').click();
+$('#invFile').onchange=async e=>{ await invImportFiles([...e.target.files]); e.target.value=''; };
+$('#invUndo').onclick=()=>{
+  if(!INV_UNDO) return;
+  INV=INV_UNDO; INV_UNDO=null; invSave(); renderInv();
+  $('#invUndo').style.display='none'; flash('Import annullato.');
+};
+
+/* trascinamento dei file sulla scheda Inventario */
+(function(){
+  const zona=document.querySelector('#tab-inv')||document.body;
+  const on=e=>{e.preventDefault();zona.classList.add('drop');};
+  const off=e=>{e.preventDefault();zona.classList.remove('drop');};
+  zona.addEventListener('dragover',on);
+  zona.addEventListener('dragleave',off);
+  zona.addEventListener('drop',async e=>{
+    off(e);
+    const fs=[...(e.dataTransfer?e.dataTransfer.files:[])].filter(f=>/\.(xlsx|csv)$/i.test(f.name));
+    if(!fs.length){flash('Trascina file .xlsx o .csv.');return;}
+    await invImportFiles(fs);
+  });
+})();
+
+/* =========================================================================
+   13b. Inventario condiviso: sincronizzazione con un file Excel (OneDrive)
+   ========================================================================= */
+const FS_OK = (typeof window.showOpenFilePicker === 'function');
+const SYNC = DB.get('sync', {lastKeys:[], lastMod:0, fileName:''});
+function syncSave(){ DB.set('sync', SYNC); }
+let SH=null, syncBusy=false, syncTimer=null;
+
+/* --- archivio IndexedDB: serve solo a ricordare quale file e' stato scelto --- */
+function idb(){ return new Promise((ok,no)=>{
+  const r=indexedDB.open('primerlab-fs',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('h');
+  r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); }
+async function idbPut(k,v){ const d=await idb(); return new Promise((ok,no)=>{
+  const t=d.transaction('h','readwrite'); t.objectStore('h').put(v,k);
+  t.oncomplete=()=>ok(); t.onerror=()=>no(t.error); }); }
+async function idbGet(k){ const d=await idb(); return new Promise((ok,no)=>{
+  const t=d.transaction('h','readonly'); const q=t.objectStore('h').get(k);
+  q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error); }); }
+async function idbDel(k){ const d=await idb(); return new Promise((ok,no)=>{
+  const t=d.transaction('h','readwrite'); t.objectStore('h').delete(k);
+  t.oncomplete=()=>ok(); t.onerror=()=>no(t.error); }); }
+
+const keyOf=p=>(p.name||'').trim().toUpperCase()+'|'+cleanSeq(p.seq);
+const nowStamp=()=>new Date().toISOString().slice(0,19).replace('T',' ');
+
+/* --- il foglio condiviso: colonne fisse, ma si legge anche se qualcuno le sposta --- */
+const SHCOLS=['nome','sequenza','tm','stato','posizione','origine','note','aggiunto','aggiornato'];
+function sharedRead(rows){
+  const out=[]; let map=null, start=0;
+  for(let i=0;i<Math.min(rows.length,10);i++){
+    const low=rows[i].map(c=>String(c==null?'':c).toLowerCase().trim());
+    if(low.includes('nome') && (low.includes('sequenza')||low.includes('sequence'))){
+      map={}; low.forEach((t,c)=>{ if(t==='sequence')t='sequenza'; if(SHCOLS.includes(t)&&map[t]===undefined)map[t]=c; });
+      start=i+1; break;
+    }
+  }
+  const hdr = map? null : detectHeader(rows);
+  const txt=(r,c)=>c===undefined?'':String(r[c]==null?'':r[c]).trim();
+  const num=v=>{ const n=parseFloat(String(v).replace(',','.')); return isNaN(n)?null:n; };
+  for(let i=(map?start:0);i<rows.length;i++){
+    const r=rows[i];
+    if(map){
+      const name=txt(r,map.nome), seq=cleanSeq(r[map.sequenza]);
+      if(!name || !DNA_RE.test(seq)) continue;
+      out.push({name, seq, tm:num(txt(r,map.tm)), status:txt(r,map.stato)||'disponibile',
+        loc:txt(r,map.posizione), origin:txt(r,map.origine), note:txt(r,map.note),
+        added:txt(r,map.aggiunto), upd:txt(r,map.aggiornato)});
+    } else {
+      if(hdr && i<=hdr.row) continue;
+      const p=parseInvRow(r,hdr); if(!p) continue;
+      out.push({name:p.name, seq:p.seq, tm:p.tm, status:'disponibile', loc:'',
+        origin:p.origin||'', note:p.note||'', added:'', upd:''});
+    }
+  }
+  return out;
+}
+function sharedRows(list){
+  const rows=[['Nome','Sequenza','Tm','Stato','Posizione','Origine','Note','Aggiunto','Aggiornato']];
+  for(const p of list) rows.push([p.name, p.seq, (p.tm==null?'':p.tm), p.status||'disponibile',
+    p.loc||'', p.origin||'', p.note||'', p.added||'', p.upd||'']);
+  return rows;
+}
+
+/* --- la sincronizzazione vera e propria, nei due versi --- */
+async function syncRun(interattivo){
+  if(!SH || syncBusy) return;
+  syncBusy=true;
+  try{
+    let perm=await SH.queryPermission({mode:'readwrite'});
+    if(perm!=='granted'){
+      if(!interattivo){ syncMsg('Serve di nuovo il permesso sul file: premi «Sincronizza adesso».'); return; }
+      perm=await SH.requestPermission({mode:'readwrite'});
+      if(perm!=='granted'){ syncMsg('Permesso negato: l\u2019inventario resta solo su questo computer.'); return; }
+    }
+    const file=await SH.getFile();
+    let remoti=[];
+    if(file.size>0){
+      try{ const sheets=await readXlsx(file); if(sheets[0]) remoti=sharedRead(sheets[0].rows); }
+      catch(err){ syncMsg('Non riesco a leggere il file condiviso: '+err.message); return; }
+    }
+
+    const prima=new Set(SYNC.lastKeys||[]);
+    const R=new Map(), L=new Map();
+    let arrivati=0, aggiornati=0, tolti=0, inviati=0, uniti=0, cancellati=0, modificati=0;
+    for(const p of remoti) R.set(keyOf(p),p);
+    for(const p of INV){
+      const k=keyOf(p), gia=L.get(k);
+      if(!gia){ L.set(k,p); continue; }
+      // stesso nome e stessa sequenza: e un doppione, tengo una riga sola
+      const o1=(gia.origin||""), o2=(p.origin||"");
+      if(o2 && !o1.split(" / ").includes(o2)) gia.origin=o1? o1+" / "+o2 : o2;
+      if(!gia.loc && p.loc) gia.loc=p.loc;
+      if(!gia.note && p.note) gia.note=p.note;
+      if(gia.tm==null && p.tm!=null) gia.tm=p.tm;
+      uniti++;
+    }
+
+    const locali=[], finale=[];
+
+    for(const [k,lp] of L){
+      const rp=R.get(k);
+      if(!rp){
+        if(prima.has(k)){ tolti++; continue; }        // qualcuno l'ha tolto dal file
+        locali.push(lp); finale.push(lp); inviati++;  // aggiunto qui, va nel file
+        continue;
+      }
+      const lo=lp.upd||'', ro=rp.upd||'';
+      const diverso = (rp.status||'disponibile')!==(lp.status||'disponibile')
+        || (rp.loc||'')!==(lp.loc||'') || (rp.note||'')!==(lp.note||'');
+      if(diverso){
+        if(lo>ro){ modificati++; }
+        else { lp.status=rp.status; lp.loc=rp.loc; lp.note=rp.note; if(rp.tm!=null)lp.tm=rp.tm;
+               if(ro) lp.upd=ro; aggiornati++; }
+      }
+      locali.push(lp); finale.push(lp);
+    }
+    for(const [k,rp] of R){
+      if(L.has(k)) continue;
+      if(prima.has(k)){ cancellati++; continue; }     // cancellato qui: esce dal file
+      const nuovo={id:'r'+Date.now()+'_'+locali.length, name:rp.name, seq:rp.seq, tm:rp.tm,
+        note:rp.note||'', origin:rp.origin||'condiviso', status:rp.status||'disponibile',
+        loc:rp.loc||'', added:rp.added||'', upd:rp.upd||''};
+      locali.push(nuovo); finale.push(nuovo); arrivati++;
+    }
+
+    if(inviati||tolti||uniti||cancellati||modificati||file.size===0){
+      const w=await SH.createWritable();
+      await w.write(xlsxBlob('Inventario', sharedRows(finale)));
+      await w.close();
+    }
+    INV=locali; DB.set('inventory',INV); renderInv();
+    SYNC.lastKeys=finale.map(keyOf);
+    SYNC.lastMod=(await SH.getFile()).lastModified;
+    syncSave();
+
+    const parti=[];
+    if(arrivati)   parti.push(arrivati+' arrivati');
+    if(aggiornati) parti.push(aggiornati+' aggiornati');
+    if(tolti)      parti.push(tolti+' tolti');
+    if(uniti)      parti.push(uniti+' doppioni uniti');
+    if(cancellati) parti.push(cancellati+' cancellati nel file');
+    if(modificati) parti.push(modificati+' modifiche inviate');
+    if(inviati)    parti.push(inviati+' inviati');
+    const ora=new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+    syncMsg(SYNC.fileName+' \u00b7 '+(parti.length?parti.join(', '):'tutto allineato')+' \u00b7 '+ora);
+  }catch(err){ syncMsg('Errore di sincronizzazione: '+err.message); }
+  finally{ syncBusy=false; }
+}
+function syncSoon(){ if(!SH||syncBusy) return; clearTimeout(syncTimer); syncTimer=setTimeout(()=>syncRun(false),2500); }
+async function syncPoll(){
+  if(!SH||syncBusy||document.hidden) return;
+  try{
+    if((await SH.queryPermission({mode:'readwrite'}))!=='granted') return;
+    const f=await SH.getFile();
+    if(f.lastModified>(SYNC.lastMod||0)) await syncRun(false);
+  }catch(e){}
+}
+
+/* --- comandi --- */
+function syncMsg(t){ const e=$('#syncMsg'); if(e) e.textContent=t; }
+function syncUI(collegato){
+  $('#syncPick').style.display = collegato?'none':'';
+  $('#syncNew').style.display  = collegato?'none':'';
+  $('#syncNow').style.display  = collegato?'':'none';
+  $('#syncOff').style.display  = collegato?'':'none';
+}
+const XLSX_TYPE=[{description:'Cartella di Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}];
+
+if(FS_OK){
+  $('#syncPick').onclick=async()=>{
+    try{
+      const [h]=await window.showOpenFilePicker({types:XLSX_TYPE});
+      SH=h; await idbPut('shared',h);
+      SYNC.fileName=h.name; SYNC.lastKeys=[]; SYNC.lastMod=0; syncSave();
+      syncUI(true); await syncRun(true);
+    }catch(e){}
+  };
+  $('#syncNew').onclick=async()=>{
+    try{
+      const h=await window.showSaveFilePicker({suggestedName:'Inventario primer.xlsx',types:XLSX_TYPE});
+      const w=await h.createWritable();
+      await w.write(xlsxBlob('Inventario', sharedRows(INV)));
+      await w.close();
+      SH=h; await idbPut('shared',h);
+      SYNC.fileName=h.name; SYNC.lastKeys=INV.map(keyOf);
+      SYNC.lastMod=(await h.getFile()).lastModified; syncSave();
+      syncUI(true);
+      syncMsg(h.name+' \u00b7 creato con '+INV.length+' primer. Mettilo in una cartella di OneDrive e condividila.');
+    }catch(e){}
+  };
+  $('#syncNow').onclick=()=>syncRun(true);
+  $('#syncOff').onclick=async()=>{
+    if(!confirm('Scollegare il file condiviso? L\u2019inventario resta su questo computer, ma non viene piu\u0300 aggiornato.')) return;
+    SH=null; await idbDel('shared');
+    SYNC.fileName=''; SYNC.lastKeys=[]; SYNC.lastMod=0; syncSave();
+    syncUI(false); syncMsg('');
+  };
+  SYNC_HOOK=syncSoon;
+  (async()=>{
+    try{
+      const h=await idbGet('shared');
+      if(!h) return;
+      SH=h; syncUI(true);
+      if((await h.queryPermission({mode:'readwrite'}))==='granted') await syncRun(false);
+      else syncMsg(SYNC.fileName+' \u00b7 premi «Sincronizza adesso» per dare di nuovo il permesso al file.');
+    }catch(e){}
+  })();
+  setInterval(syncPoll,15000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) syncPoll(); });
+}else{
+  const r=$('#syncRow');
+  const perche = (location.protocol==='file:')
+    ? 'L\u2019app \u00e8 stata aperta con un doppio clic sul file: cos\u00ec il browser non le lascia toccare l\u2019Excel condiviso. Va pubblicata a un indirizzo https \u2014 le istruzioni sono nel file "Condivisione.md" accanto a PrimerLab.html.'
+    : 'Questa funzione per ora c\u2019\u00e8 solo in Chrome e in Edge: Firefox e Safari non la hanno. Tutto il resto dell\u2019app funziona lo stesso.';
+  if(r) r.innerHTML='<b style="font-size:13px">Inventario condiviso</b> <span class="hint">'+perche+'</span>';
+}
+
+
+/* =========================================================================
+   14. UI — Tm
+   ========================================================================= */
+function fillProducts(){
+  $('#tmProd').innerHTML=NEB_PRODUCTS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+}
+fillProducts();
+function calcTmUI(){
+  const p=NEB_PRODUCTS.find(x=>x.id===$('#tmProd').value)||NEB_PRODUCTS[0];
+  const ct=(+$('#tmCt').value||500)/1000;
+  const o={ct, monosalt:NEB_BUFFERS[p.buffer], disalt:0, dmso:0};
+  const s1=$('#tmP1').value.toUpperCase().replace(/[^A-Z]/g,'');
+  const s2=$('#tmP2').value.toUpperCase().replace(/[^A-Z]/g,'');
+  const t1=s1?nebTm(s1,o):null, t2=s2?nebTm(s2,o):null;
+  $('#tmO1').textContent = t1&&!t1.tooMany? Math.round(t1.mean)+'°C' : '—';
+  $('#tmD1').textContent = s1? `${s1.length} nt · ${gcPct(s1)}% GC${t1&&!t1.tooMany&&t1.max-t1.min>0.05?` · ${t1.min.toFixed(1)}–${t1.max.toFixed(1)}`:''}` : '';
+  $('#tmO2').textContent = t2&&!t2.tooMany? Math.round(t2.mean)+'°C' : '—';
+  $('#tmD2').textContent = s2? `${s2.length} nt · ${gcPct(s2)}% GC` : '';
+  if(t1&&t2&&!t1.tooMany&&!t2.tooMany){
+    const ta=nebTa(p.group,p.id,t1.mean,t2.mean,s1.length,s2.length);
+    $('#tmOta').textContent=Math.round(ta)+'°C';
+    const d=Math.abs(t1.mean-t2.mean);
+    $('#tmDta').innerHTML = d>5? `<span class="pill warn">ΔTm ${d.toFixed(1)} °C &gt; 5</span>` :
+      (p.group.startsWith('Q5')&&ta<55? `<span class="pill warn">sotto i 55 °C consigliati per Q5</span>` : `ΔTm ${d.toFixed(1)} °C`);
+  } else { $('#tmOta').textContent='—'; $('#tmDta').textContent='serve anche il secondo primer'; }
+}
+['#tmP1','#tmP2','#tmCt','#tmProd'].forEach(s=>$(s).addEventListener('input',calcTmUI));
+$('#tmProd').addEventListener('change',()=>{const p=NEB_PRODUCTS.find(x=>x.id===$('#tmProd').value);if(p)$('#tmCt').value=p.ct;calcTmUI();});
+
+/* =========================================================================
+   15. UI — protocollo PCR
+   ========================================================================= */
+const RECIPES={
+  frag:{title:'Fragment PCR — 50 µL',per:[['Primer F (10 µM)',2.5,true],['Primer R (10 µM)',2.5,true],
+    ['DNA stampo (5 ng/µL)',1,false],['Tampone Q5 5×',10,false],['dNTP 10 mM',2,false],['Acqua NFW',31.5,false],
+    ['Q5 polimerasi (per ultima)',0.5,false]]},
+  asm:{title:'Assembly PCR — 30 µL',per:[['Frammento 1',1,true],['Frammento 2',1,true],
+    ['Tampone Q5 5×',6,false],['dNTP 10 mM',1,false],['Acqua NFW',20.5,false],['Q5 polimerasi (per ultima)',0.5,false]]},
+  amp:{title:'Amplification PCR — aggiunta da 20 µL',per:[['Primer flanking F (10 µM)',2.5,false],
+    ['Primer flanking R (10 µM)',2.5,false],['dNTP 10 mM',1,false],['Tampone Q5 5×',4,false],
+    ['Acqua NFW',9.5,false],['Q5 polimerasi (per ultima)',0.5,false]]}
+};
+const PROGRAMS=[
+  {n:'FRAGMENT',s:['98 °C — 1 min','98 °C — 10 s','60 °C — 30 s','72 °C — 30 s','ripeti i passi 2–4 per altri 29 cicli','72 °C — 2 min','12 °C — ∞']},
+  {n:'ASSEMBLY',s:['98 °C — 1 min','98 °C — 10 s','50→65 °C — 30 s (+1 °C per ciclo)','72 °C — 30 s','ripeti i passi 2–4 per altri 14 cicli','72 °C — 2 min','12 °C — ∞']},
+  {n:'AMPLIFY',s:['98 °C — 1 min','98 °C — 10 s','60 °C — 30 s','72 °C — 30 s','ripeti i passi 2–4 per altri 14 cicli','72 °C — 2 min','12 °C — ∞']},
+  {n:'DIGEST',s:['37 °C — 1–2 h (inserto)']},
+  {n:'VEC_DIG',s:['37 °C — 4 h (vettore)']},
+];
+function renderPcr(){
+  const n=+$('#pcrN').value||1, x=1+(+$('#pcrX').value||0)/100;
+  const rec=RECIPES[$('#pcrKind').value];
+  let tot=0, mmTot=0;
+  const rows=rec.per.map(([k,v,indiv])=>{
+    tot+=v;
+    const mm = indiv? null : v*n*x;
+    if(mm) mmTot+=mm;
+    return `<tr><td>${k}</td><td class="num">${v}</td><td class="num">${indiv?'<span class="hint">a parte</span>':mm.toFixed(1)}</td></tr>`;
+  }).join('');
+  $('#pcrOut').innerHTML=`<b>${rec.title}</b> — ${n} reazioni, eccesso ${Math.round((x-1)*1000)/10}%
+  <table style="margin-top:8px"><thead><tr><th>Componente</th><th class="num">µL / reazione</th><th class="num">µL in master mix</th></tr></thead>
+  <tbody>${rows}<tr><td><b>Totale</b></td><td class="num"><b>${tot.toFixed(1)}</b></td><td class="num"><b>${mmTot.toFixed(1)}</b></td></tr></tbody></table>
+  <div class="hint" style="margin-top:6px">Aggiungi ${(mmTot/n/x).toFixed(1)} µL di master mix per provetta, poi i componenti segnati "a parte".</div>`;
+}
+['#pcrN','#pcrX','#pcrKind'].forEach(s=>$(s).addEventListener('input',renderPcr));
+$('#pcrProg').innerHTML=PROGRAMS.map(p=>`<div class="card"><h4>${p.n}</h4><ol class="hint" style="margin:0;padding-left:18px">${p.s.map(s=>`<li>${s}</li>`).join('')}</ol></div>`).join('');
+function renderNmol(){
+  const n=+$('#nmol').value||0;
+  $('#nmolOut').innerHTML = n? `Aggiungi <b>${(n*10).toFixed(0)} µL</b> di acqua NFW → stock 100 µM. Poi diluizione 1:10 → <b>10 µM</b> di lavoro.` : '';
+}
+$('#nmol').addEventListener('input',renderNmol);
+
+/* =========================================================================
+   avvio
+   ========================================================================= */
+renderRefList();
+if(REFS.length && refSel===null){ refSel=0; fillRefEditor(); }
+renderInv(); renderOrder(); renderPcr(); renderNmol(); calcTmUI(); cbRefreshMother(); cbScan();
+</script>
+</body>
+</html>

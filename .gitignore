@@ -1,0 +1,3 @@
+# Qui dentro va solo la copia pubblica dell'app, generata da pubblica.ps1.
+*.xlsx
+*.ab1
