@@ -2472,7 +2472,7 @@ async function syncRun(interattivo){
         continue;
       }
       const lo=lp.upd||'', ro=rp.upd||'';
-      const diverso = (rp.status||'disponibile')!==(lp.status||'disponibile')
+      const diverso = (rp.status||'available')!==(lp.status||'available')
         || (rp.loc||'')!==(lp.loc||'') || (rp.note||'')!==(lp.note||'');
       if(diverso){
         if(lo>ro){ modificati++; }
@@ -2485,7 +2485,7 @@ async function syncRun(interattivo){
       if(L.has(k)) continue;
       if(prima.has(k)){ cancellati++; continue; }     // cancellato qui: esce dal file
       const nuovo={id:'r'+Date.now()+'_'+locali.length, name:rp.name, seq:rp.seq, tm:rp.tm,
-        note:rp.note||'', origin:rp.origin||'condiviso', status:rp.status||'disponibile',
+        note:rp.note||'', origin:rp.origin||'shared file', status:rp.status||'available',
         loc:rp.loc||'', added:rp.added||'', upd:rp.upd||''};
       locali.push(nuovo); finale.push(nuovo); arrivati++;
     }
