@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -38,6 +38,8 @@ button.btn:disabled{opacity:.45;cursor:default}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);position:sticky;top:0;background:#fff;z-index:2}
+/* mai maiuscolo su µL: diventerebbe ML, che in laboratorio si legge millilitri */
+th .unit{text-transform:none}
 tbody tr:hover{background:#f8fafc}
 .pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600}
 .pill.ok{background:#e4f6ea;color:#1a7a3c}
@@ -89,74 +91,74 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px}
 </head>
 <body>
 <header>
-  <h1><b>PrimerLab</b> &nbsp;·&nbsp; sequenziamento, design primer, inventario</h1>
+  <h1><b>PrimerLab</b> &nbsp;·&nbsp; sequencing, primer design, inventory</h1>
   <nav>
-    <button data-tab="seq" class="on">Sequenziamento</button>
-    <button data-tab="design">Design primer</button>
-    <button data-tab="inv">Inventario</button>
+    <button data-tab="seq" class="on">Sequencing</button>
+    <button data-tab="design">Primer design</button>
+    <button data-tab="inv">Inventory</button>
     <button data-tab="tm">Tm</button>
-    <button data-tab="pcr">Protocollo PCR</button>
-    <button data-tab="ref">Sequenze</button>
+    <button data-tab="pcr">PCR protocol</button>
+    <button data-tab="ref">Sequences</button>
   </nav>
 </header>
 <main>
 
-<!-- ================= SEQUENZIAMENTO ================= -->
+<!-- ================= SEQUENCING ================= -->
 <section class="tab on" id="tab-seq">
   <div class="split">
     <div>
       <div class="panel">
-        <h2>File .ab1</h2>
-        <div class="drop" id="ab1drop">Trascina qui i file <b>.ab1</b><br><span class="hint">oppure clicca per sceglierli</span>
+        <h2>.ab1 files</h2>
+        <div class="drop" id="ab1drop">Drop your <b>.ab1</b> files here<br><span class="hint">or click to choose them</span>
           <input type="file" id="ab1input" multiple accept=".ab1,.abi,.fsa" hidden>
         </div>
         <div class="list" id="ab1list" style="margin-top:10px"></div>
       </div>
       <div class="panel">
-        <h2>Riferimento</h2>
+        <h2>Reference</h2>
         <div class="row" style="margin-bottom:8px">
           <div style="flex:1">
-            <label>Sequenza salvata</label>
+            <label>Saved sequence</label>
             <select id="refPick"></select>
           </div>
         </div>
         <div class="kv" id="refInfo"></div>
-        <div class="hint" style="margin-top:8px">Gestisci le sequenze nella scheda <b>Sequenze</b>.</div>
+        <div class="hint" style="margin-top:8px">Manage sequences in the <b>Sequences</b> tab.</div>
       </div>
     </div>
     <div>
       <div class="panel" id="seqEmpty">
-        <h2>Come si usa</h2>
+        <h2>How to use it</h2>
         <ol class="hint" style="line-height:1.8;padding-left:18px">
-          <li>Nella scheda <b>Sequenze</b> incolla il gene o il plasmide di riferimento (FASTA, GenBank o testo semplice) e indica dove inizia il CDS.</li>
-          <li>Qui trascina i file <b>.ab1</b> che ti manda il servizio di sequenziamento.</li>
-          <li>PrimerLab allinea la lettura al riferimento, elenca le mutazioni a livello di DNA e di amminoacido e mostra il cromatogramma nel punto esatto.</li>
-          <li>Da ogni mutazione puoi passare in un clic al <b>design dei primer</b> e alla ricerca nell'<b>inventario</b>.</li>
+          <li>In the <b>Sequences</b> tab, paste the reference gene or plasmid (FASTA, GenBank or plain text) and say where the CDS starts.</li>
+          <li>Here, drop the <b>.ab1</b> files the sequencing service sends you.</li>
+          <li>PrimerLab aligns the read to the reference, lists the mutations at both DNA and amino acid level, and shows the chromatogram at the exact position.</li>
+          <li>From any mutation you can jump in one click to <b>primer design</b> and to the <b>inventory</b> search.</li>
         </ol>
       </div>
       <div class="panel" id="summaryPanel" style="display:none">
-        <h2>Riepilogo di tutte le letture</h2>
+        <h2>Summary of all reads</h2>
         <div id="summaryBox"></div>
         <div class="sticky-actions" style="margin-top:10px">
-          <button class="btn sec sm" id="sumXlsx">Esporta riepilogo .xlsx</button>
+          <button class="btn sec sm" id="sumXlsx">Export summary .xlsx</button>
         </div>
       </div>
       <div id="seqResult" style="display:none">
         <div class="panel">
-          <h2>Allineamento</h2>
+          <h2>Alignment</h2>
           <div class="kv" id="alnInfo"></div>
         </div>
         <div class="panel">
-          <h2>Differenze rispetto al riferimento</h2>
+          <h2>Differences from the reference</h2>
           <div class="toolbar">
-            <label>Qualità minima per fidarsi</label>
+            <label>Minimum quality to trust</label>
             <input type="number" id="diffQ" value="30" min="0" max="60" style="width:70px">
-            <span class="hint">Q30 = 1 errore su 1000. Sotto questa soglia la differenza finisce fra quelle dubbie.</span>
+            <span class="hint">Q30 = 1 error in 1000. Below this threshold a difference is listed as doubtful.</span>
           </div>
           <div id="diffBox"></div>
         </div>
         <div class="panel">
-          <h2>Cromatogramma</h2>
+          <h2>Chromatogram</h2>
           <div class="toolbar">
             <button class="btn sec sm" id="chPrev">◀</button>
             <input type="range" id="chPos" min="0" max="100" value="0" style="flex:1;min-width:200px">
@@ -165,25 +167,25 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px}
             <span class="hint" id="chLabel"></span>
           </div>
           <div class="chrom"><canvas id="chrom" height="230"></canvas></div>
-          <div class="hint" style="margin-top:6px">Riga 1: basi lette. Riga 2: riferimento allineato. Le differenze sono evidenziate.</div>
+          <div class="hint" style="margin-top:6px">Row 1: bases read. Row 2: aligned reference. Differences are highlighted.</div>
         </div>
         <div class="panel">
-          <h2>Proteina tradotta, tripletta per tripletta</h2>
+          <h2>Translated protein, codon by codon</h2>
           <div class="toolbar">
-            <label><input type="checkbox" id="protCodons"> mostra anche i codoni</label>
-            <label><input type="checkbox" id="protOnlyDiff"> solo i residui diversi</label>
-            <span class="hint">Passa il mouse su un residuo per vedere codone e qualità. Clicca per andare al cromatogramma.</span>
+            <label><input type="checkbox" id="protCodons"> show codons too</label>
+            <label><input type="checkbox" id="protOnlyDiff"> only residues that differ</label>
+            <span class="hint">Hover a residue to see its codon and quality. Click it to jump to the chromatogram.</span>
           </div>
           <div id="protBox" class="seqbox" style="white-space:normal"></div>
           <div class="hint" style="margin-top:8px">
-            <span class="aa-chip aa-same">M</span> uguale al riferimento &nbsp;
-            <span class="aa-chip aa-diff">Y</span> amminoacido cambiato &nbsp;
-            <span class="aa-chip aa-sil">S</span> codone cambiato ma stesso amminoacido &nbsp;
-            <span class="aa-chip aa-nocov">·</span> non coperto dalla lettura
+            <span class="aa-chip aa-same">M</span> same as reference &nbsp;
+            <span class="aa-chip aa-diff">Y</span> amino acid changed &nbsp;
+            <span class="aa-chip aa-sil">S</span> codon changed, same amino acid &nbsp;
+            <span class="aa-chip aa-nocov">·</span> not covered by the read
           </div>
         </div>
         <div class="panel">
-          <h2>Allineamento testuale</h2>
+          <h2>Text alignment</h2>
           <div class="seqbox" id="alnText"></div>
         </div>
       </div>
@@ -194,119 +196,119 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px}
 <!-- ================= DESIGN ================= -->
 <section class="tab" id="tab-design">
   <div class="panel">
-    <h2>Parametri</h2>
+    <h2>Parameters</h2>
     <div class="row">
       <div style="min-width:240px">
-        <label>Sequenza di riferimento</label>
+        <label>Reference sequence</label>
         <select id="dRef"></select>
       </div>
       <div>
-        <label>Tm obiettivo (°C)</label>
+        <label>Target Tm (°C)</label>
         <input type="number" id="dTm" value="60" step="0.5" style="width:90px">
       </div>
       <div>
-        <label>Sovrapposizione / blocco fisso (nt)</label>
+        <label>Overlap / fixed block (nt)</label>
         <input type="number" id="dOverlap" value="15" step="3" style="width:110px">
       </div>
       <div>
-        <label>Regola</label>
+        <label>Rule</label>
         <select id="dRule">
-          <option value="A">A — blocco fisso a monte, estensione a valle (come i tuoi file)</option>
-          <option value="B">B — estensione a monte fino a Tm, blocco fisso a valle</option>
+          <option value="A">A — fixed block upstream, extend downstream (as in your files)</option>
+          <option value="B">B — extend upstream to Tm, fixed block downstream</option>
         </select>
       </div>
       <div>
-        <label>Lunghezza max primer</label>
+        <label>Max primer length</label>
         <input type="number" id="dMax" value="60" style="width:90px">
       </div>
       <div>
         <label>&nbsp;</label>
-        <label style="font-size:13px"><input type="checkbox" id="dUseObs" checked> usa i codoni visti nei sequenziamenti</label>
+        <label style="font-size:13px"><input type="checkbox" id="dUseObs" checked> use the codons seen in the reads</label>
       </div>
     </div>
     <div class="row" style="margin-top:10px">
       <div style="flex:1;min-width:320px">
-        <label>Mutazioni — una per riga. Es. <span class="mono">L20x</span> (saturazione NNK), <span class="mono">L20Y</span>, <span class="mono">L20Y+N21D</span>, <span class="mono">20:GTG</span></label>
+        <label>Mutations — one per line. E.g. <span class="mono">L20x</span> (NNK saturation), <span class="mono">L20Y</span>, <span class="mono">L20Y+N21D</span>, <span class="mono">20:GTG</span></label>
         <textarea id="dMuts" rows="4" placeholder="L20x&#10;S18P&#10;L20Y+N21D"></textarea>
       </div>
     </div>
     <div class="row" style="margin-top:10px">
-      <button class="btn" id="dGo">Progetta primer</button>
-      <button class="btn sec" id="dClear">Pulisci</button>
+      <button class="btn" id="dGo">Design primers</button>
+      <button class="btn sec" id="dClear">Clear</button>
       <span class="hint" id="dStatus"></span>
     </div>
   </div>
   <div class="panel" id="dOutPanel" style="display:none">
-    <h2>Primer progettati</h2>
+    <h2>Designed primers</h2>
     <div id="dOut"></div>
   </div>
   <div class="panel">
-    <h2>Combinatoria dai sequenziamenti</h2>
+    <h2>Combinations from the reads</h2>
     <div class="hint" style="margin-bottom:10px">
-      Carica nella scheda <b>Sequenziamento</b> i .ab1 dei mutanti che ti interessano, scegli qui il <b>plasmide madre</b>
-      (la cui mutazione resta in tutte le varianti) e ti costruisco i primer per il doppio mutante, il triplo, e così via
-      fino a quello con tutte le mutazioni insieme. I codoni usati sono quelli realmente letti nei sequenziamenti.
+      Load the .ab1 files of the mutants you care about in the <b>Sequencing</b> tab, pick the <b>parent plasmid</b> here
+      (its mutation stays in every variant) and PrimerLab builds the primers for the double mutant, the triple, and so on
+      up to the one carrying every mutation at once. The codons used are the ones actually read in the sequencing.
     </div>
     <div class="row">
-      <div style="min-width:260px"><label>Plasmide madre</label><select id="cbMother"></select></div>
-      <div><label title="Distanza fra la prima e l'ultima mutazione del gruppo">Un solo primer se distano fino a</label>
-        <input type="number" id="cbCluster" value="8" min="1" max="12" style="width:70px"> <span class="hint">residui</span></div>
-      <div><label>Mutazioni per variante, al massimo</label><input type="number" id="cbMax" value="4" min="1" max="10" style="width:70px"></div>
-      <div><label>Qualità minima</label><input type="number" id="cbQ" value="30" style="width:70px"></div>
-      <div><label>&nbsp;</label><label style="font-size:13px"><input type="checkbox" id="cbSilent"> includi i cambi silenti</label></div>
-      <div><label>&nbsp;</label><button class="btn sec sm" id="cbScan">Rileggi le mutazioni</button></div>
+      <div style="min-width:260px"><label>Parent plasmid</label><select id="cbMother"></select></div>
+      <div><label title="Distance between the first and last mutation in the group">One primer only if they span at most</label>
+        <input type="number" id="cbCluster" value="8" min="1" max="12" style="width:70px"> <span class="hint">residues</span></div>
+      <div><label>Mutations per variant, at most</label><input type="number" id="cbMax" value="4" min="1" max="10" style="width:70px"></div>
+      <div><label>Minimum quality</label><input type="number" id="cbQ" value="30" style="width:70px"></div>
+      <div><label>&nbsp;</label><label style="font-size:13px"><input type="checkbox" id="cbSilent"> include silent changes</label></div>
+      <div><label>&nbsp;</label><button class="btn sec sm" id="cbScan">Re-read the mutations</button></div>
     </div>
     <div id="cbPool" style="margin-top:12px"></div>
     <div class="row" style="margin-top:10px">
-      <button class="btn" id="cbGo">Genera le combinazioni</button>
+      <button class="btn" id="cbGo">Generate the combinations</button>
       <span class="hint" id="cbStatus"></span>
     </div>
     <div id="cbOut" style="margin-top:12px"></div>
   </div>
   <div class="panel">
-    <h2>Lista d'ordine</h2>
+    <h2>Order list</h2>
     <div id="orderBox"></div>
     <div class="sticky-actions" style="margin-top:10px">
-      <button class="btn sec sm" id="ordXlsx">Esporta .xlsx</button>
-      <button class="btn sec sm" id="ordCsv">Esporta .csv (formato IDT)</button>
-      <button class="btn sec sm" id="ordToInv">Segna come ordinati → inventario</button>
-      <button class="btn sec sm" id="ordClear">Svuota</button>
+      <button class="btn sec sm" id="ordXlsx">Export .xlsx</button>
+      <button class="btn sec sm" id="ordCsv">Export .csv (IDT format)</button>
+      <button class="btn sec sm" id="ordToInv">Mark as ordered → inventory</button>
+      <button class="btn sec sm" id="ordClear">Empty</button>
     </div>
   </div>
 </section>
 
-<!-- ================= INVENTARIO ================= -->
+<!-- ================= INVENTORY ================= -->
 <section class="tab" id="tab-inv">
   <div class="panel">
-    <h2>Inventario primer</h2>
+    <h2>Primer inventory</h2>
     <div class="row">
       <div style="flex:1;min-width:260px">
-        <label>Cerca — nome, sequenza, posizione (es. <span class="mono">20</span>), file, note</label>
+        <label>Search — name, sequence, position (e.g. <span class="mono">20</span>), file, notes</label>
         <input type="text" id="invQ" placeholder="L20x   /   GGTGCTCAGATCCATCA   /   20   /   Round 1">
       </div>
       <div>
-        <label>Verso</label>
-        <select id="invDir"><option value="">tutti</option><option value="F">forward</option><option value="R">reverse</option></select>
+        <label>Direction</label>
+        <select id="invDir"><option value="">all</option><option value="F">forward</option><option value="R">reverse</option></select>
       </div>
       <div>
-        <label>Stato</label>
-        <select id="invSt"><option value="">tutti</option><option value="disponibile">disponibile</option><option value="ordinato">ordinato</option><option value="esaurito">esaurito</option></select>
+        <label>Status</label>
+        <select id="invSt"><option value="">all</option><option value="available">available</option><option value="ordered">ordered</option><option value="out of stock">out of stock</option></select>
       </div>
-      <div><label>&nbsp;</label><button class="btn sm" id="invAdd">+ Nuovo primer</button></div>
-      <div><label>&nbsp;</label><button class="btn sec sm" id="invImport">Importa .xlsx / .csv</button>
+      <div><label>&nbsp;</label><button class="btn sm" id="invAdd">+ New primer</button></div>
+      <div><label>&nbsp;</label><button class="btn sec sm" id="invImport">Import .xlsx / .csv</button>
         <input type="file" id="invFile" multiple accept=".xlsx,.csv" hidden></div>
-      <div><label>&nbsp;</label><button class="btn sec sm" id="invExport">Esporta .xlsx</button></div>
-      <div><label>&nbsp;</label><button class="btn sec sm" id="invUndo" style="display:none">Annulla ultimo import</button></div>
-      <div><label>&nbsp;</label><button class="btn sec sm" id="invSeed">Ricarica i 163 di partenza</button></div>
+      <div><label>&nbsp;</label><button class="btn sec sm" id="invExport">Export .xlsx</button></div>
+      <div><label>&nbsp;</label><button class="btn sec sm" id="invUndo" style="display:none">Undo last import</button></div>
+      <div><label>&nbsp;</label><button class="btn sec sm" id="invSeed">Reload the 163 starting primers</button></div>
     </div>
     <div class="hint" style="margin-top:8px" id="invCount"></div>
-    <div class="hint">Puoi anche trascinare qui i file .xlsx o .csv con i primer da aggiungere.</div>
+    <div class="hint">You can also drag .xlsx or .csv files here to add primers.</div>
     <div id="syncRow" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <b style="font-size:13px">Inventario condiviso</b>
-      <button class="btn sec sm" id="syncPick">Collega un Excel esistente</button>
-      <button class="btn sec sm" id="syncNew">Crea il file condiviso</button>
-      <button class="btn sec sm" id="syncNow" style="display:none">Sincronizza adesso</button>
-      <button class="btn sec sm" id="syncOff" style="display:none">Scollega</button>
+      <b style="font-size:13px">Shared inventory</b>
+      <button class="btn sec sm" id="syncPick">Connect an existing Excel file</button>
+      <button class="btn sec sm" id="syncNew">Create the shared file</button>
+      <button class="btn sec sm" id="syncNow" style="display:none">Sync now</button>
+      <button class="btn sec sm" id="syncOff" style="display:none">Disconnect</button>
       <span class="hint" id="syncMsg"></span>
     </div>
   </div>
@@ -314,8 +316,8 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px}
     <div style="max-height:640px;overflow:auto">
       <table id="invTable">
         <thead><tr>
-          <th>Nome</th><th>Sequenza</th><th class="num">nt</th><th class="num">Tm</th><th class="num">%GC</th>
-          <th>Stato</th><th>Posizione</th><th>Origine</th><th>Note</th><th></th>
+          <th>Name</th><th>Sequence</th><th class="num">nt</th><th class="num">Tm</th><th class="num">%GC</th>
+          <th>Status</th><th>Location</th><th>Source</th><th>Notes</th><th></th>
         </tr></thead>
         <tbody></tbody>
       </table>
@@ -326,21 +328,21 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px}
 <!-- ================= TM ================= -->
 <section class="tab" id="tab-tm">
   <div class="panel">
-    <h2>Calcolatore Tm — stesso algoritmo di tmcalculator.neb.com</h2>
+    <h2>Tm calculator — same algorithm as tmcalculator.neb.com</h2>
     <div class="row">
-      <div><label>Polimerasi</label><select id="tmProd"></select></div>
+      <div><label>Polymerase</label><select id="tmProd"></select></div>
       <div><label>[primer] nM</label><input type="number" id="tmCt" value="500" style="width:100px"></div>
     </div>
     <div class="row" style="margin-top:10px">
       <div style="flex:1;min-width:280px"><label>Primer 1</label><input type="text" class="mono" id="tmP1" placeholder="ATGGATCTGAGCACC..."></div>
-      <div style="flex:1;min-width:280px"><label>Primer 2</label><input type="text" class="mono" id="tmP2" placeholder="facoltativo"></div>
+      <div style="flex:1;min-width:280px"><label>Primer 2</label><input type="text" class="mono" id="tmP2" placeholder="optional"></div>
     </div>
     <div class="row" style="margin-top:14px;align-items:center;gap:30px">
       <div><label>Primer 1</label><div class="tmbig" id="tmO1">—</div><div class="hint" id="tmD1"></div></div>
       <div><label>Primer 2</label><div class="tmbig" id="tmO2">—</div><div class="hint" id="tmD2"></div></div>
-      <div><label>Annealing consigliato</label><div class="tmbig" id="tmOta">—</div><div class="hint" id="tmDta"></div></div>
+      <div><label>Suggested annealing</label><div class="tmbig" id="tmOta">—</div><div class="hint" id="tmDta"></div></div>
     </div>
-    <div class="hint" style="margin-top:10px">Nearest-neighbour SantaLucia 1998 + correzione salina di Owczarzy. Buffer e regola di annealing presi dai dati di NEB. Basi degenerate (N, K, R…) vengono espanse e viene mostrato l'intervallo di Tm.</div>
+    <div class="hint" style="margin-top:10px">Nearest-neighbour SantaLucia 1998 plus the Owczarzy salt correction. Buffers and the annealing rule come from NEB's own data. Degenerate bases (N, K, R…) are expanded and the Tm range is shown.</div>
   </div>
 </section>
 
@@ -349,9 +351,9 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px}
   <div class="panel">
     <h2>Master mix</h2>
     <div class="row">
-      <div><label>Reazioni</label><input type="number" id="pcrN" value="8" min="1" style="width:80px"></div>
-      <div><label>Eccesso %</label><input type="number" id="pcrX" value="10" style="width:80px"></div>
-      <div><label>Protocollo</label><select id="pcrKind">
+      <div><label>Reactions</label><input type="number" id="pcrN" value="8" min="1" style="width:80px"></div>
+      <div><label>Excess %</label><input type="number" id="pcrX" value="10" style="width:80px"></div>
+      <div><label>Protocol</label><select id="pcrKind">
         <option value="frag">1a — Fragment PCR (50 µL)</option>
         <option value="asm">1b — Assembly PCR (30 µL)</option>
         <option value="amp">1c — Amplification PCR (+20 µL)</option>
@@ -360,55 +362,54 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px}
     <div id="pcrOut" style="margin-top:12px"></div>
   </div>
   <div class="panel">
-    <h2>Programmi del termociclatore</h2>
+    <h2>Thermocycler programs</h2>
     <div id="pcrProg"></div>
   </div>
   <div class="panel">
-    <h2>Risospensione primer da IDT</h2>
+    <h2>Resuspending IDT primers</h2>
     <div class="row">
-      <div><label>nmol sulla provetta</label><input type="number" id="nmol" value="23.4" step="0.1" style="width:110px"></div>
+      <div><label>nmol on the tube</label><input type="number" id="nmol" value="23.4" step="0.1" style="width:110px"></div>
       <div class="hint" style="align-self:center" id="nmolOut"></div>
     </div>
   </div>
 </section>
 
-<!-- ================= SEQUENZE ================= -->
+<!-- ================= SEQUENCES ================= -->
 <section class="tab" id="tab-ref">
   <div class="split">
     <div class="panel">
-      <h2>Sequenze salvate</h2>
+      <h2>Saved sequences</h2>
       <div class="list" id="refList"></div>
-      <button class="btn sm" id="refNew" style="margin-top:8px">+ Nuova sequenza</button>
+      <button class="btn sm" id="refNew" style="margin-top:8px">+ New sequence</button>
     </div>
     <div class="panel">
-      <h2>Modifica</h2>
+      <h2>Edit</h2>
       <div class="hint" style="margin-bottom:10px">
-        Il <b>CDS</b> (CoDing Sequence) è il tratto di DNA che viene davvero tradotto in proteina: va dall'ATG iniziale
-        al codone di stop. Serve per sapere dove cominciano le triplette, e quindi per numerare i residui allo stesso modo
-        dei vostri primer (S18, L20, V202…). Se incolli solo il gene, l'inizio è 1. Se incolli il plasmide con pezzi di vettore
-        attorno, premi <b>Trova ORF più lungo</b> e lo imposta da solo.
+        The <b>CDS</b> (CoDing Sequence) is the stretch of DNA that is actually translated into protein: it runs from the
+        starting ATG to the stop codon. It tells PrimerLab where the codons begin, so residues are numbered the same way
+        your primers number them (S18, L20, V202…). If you paste the gene alone, the start is 1. If you paste the plasmid
+        with vector around it, press <b>Find longest ORF</b> and it sets itself.
       </div>
       <div class="row">
-        <div style="flex:1;min-width:220px"><label>Nome</label><input type="text" id="refName"></div>
-        <div><label title="CDS = CoDing Sequence, il tratto tradotto in proteina">Inizio CDS (posizione della A di ATG)</label><input type="number" id="refCds" value="1" style="width:190px"></div>
-        <div><label>&nbsp;</label><button class="btn sec sm" id="refFindOrf">Trova ORF più lungo</button></div>
-        <div><label>&nbsp;</label><button class="btn sec sm" id="refLoadFile">Carica file</button>
+        <div style="flex:1;min-width:220px"><label>Name</label><input type="text" id="refName"></div>
+        <div><label title="CDS = CoDing Sequence, the stretch translated into protein">CDS start (position of the A in ATG)</label><input type="number" id="refCds" value="1" style="width:190px"></div>
+        <div><label>&nbsp;</label><button class="btn sec sm" id="refFindOrf">Find longest ORF</button></div>
+        <div><label>&nbsp;</label><button class="btn sec sm" id="refLoadFile">Load file</button>
           <input type="file" id="refFile" accept=".fa,.fasta,.seq,.txt,.gb,.gbk,.genbank" hidden></div>
       </div>
       <div style="margin-top:10px">
-        <label>Sequenza (FASTA, GenBank o solo lettere)</label>
+        <label>Sequence (FASTA, GenBank or just letters)</label>
         <textarea id="refSeq" rows="12"></textarea>
       </div>
       <div class="row" style="margin-top:10px">
-        <button class="btn" id="refSave">Salva</button>
-        <button class="btn sec" id="refDel">Elimina</button>
+        <button class="btn" id="refSave">Save</button>
+        <button class="btn sec" id="refDel">Delete</button>
         <span class="hint" id="refStat"></span>
       </div>
       <div class="kv" style="margin-top:12px" id="refPreview"></div>
     </div>
   </div>
 </section>
-
 </main>
 <div class="flash" id="flash"></div>
 <script>
@@ -547,7 +548,7 @@ function translate(dna){let p='';for(let i=0;i+2<dna.length;i+=3){const c=dna.sl
 function parseAB1(buf){
   const dv=new DataView(buf);
   const sig=String.fromCharCode(dv.getUint8(0),dv.getUint8(1),dv.getUint8(2),dv.getUint8(3));
-  if(sig!=='ABIF') throw new Error('Non sembra un file ABIF (.ab1).');
+  if(sig!=='ABIF') throw new Error('This does not look like an ABIF (.ab1) file.');
   function entry(off){
     return {
       name:String.fromCharCode(dv.getUint8(off),dv.getUint8(off+1),dv.getUint8(off+2),dv.getUint8(off+3)),
@@ -584,7 +585,7 @@ function parseAB1(buf){
   const qual  = qualA ? (typeof qualA==='string' ? Uint8Array.from([...qualA].map(c=>c.charCodeAt(0))) : qualA) : null;
   const traces={};
   [9,10,11,12].forEach((num,i)=>{ const d=read(dir['DATA.'+num]); if(d) traces[order[i]]=d; });
-  if(!bases) throw new Error('Il file non contiene basi chiamate (PBAS).');
+  if(!bases) throw new Error('The file contains no called bases (PBAS).');
   return {
     sample: read(dir['SMPL.1'])||'',
     bases, qual,
@@ -774,7 +775,7 @@ function designPrimers(refSeq, cdsStart, targets, opt){
   const first = targets[0], last = targets[targets.length-1];
   const startNt = cdsStart + (first.res-1)*3;              // inizio del primo codone mutato
   const endNt   = cdsStart + (last.res-1)*3 + 3;           // fine dell'ultimo codone mutato (esclusivo)
-  if(startNt<0 || endNt>refSeq.length) return {error:'La posizione richiesta esce dalla sequenza di riferimento.'};
+  if(startNt<0 || endNt>refSeq.length) return {error:'The requested position falls outside the reference sequence.'};
   // blocco centrale: dal primo all'ultimo codone mutato, con i codoni intermedi presi dal riferimento
   let core='';
   for(let r=first.res;r<=last.res;r++){
@@ -826,7 +827,7 @@ function designPrimers(refSeq, cdsStart, targets, opt){
   const rev = rc(revRegion);
 
   const tmUp = nebTm(up,tmOpt), tmDn = nebTm(dn,tmOpt), tmF = nebTm(fwd,tmOpt), tmR = nebTm(rev,tmOpt);
-  const anchor = rule==='A' ? {seq:dn,tm:tmDn,side:'3′ (a valle)'} : {seq:up,tm:tmUp,side:'5′ (a monte)'};
+  const anchor = rule==='A' ? {seq:dn,tm:tmDn,side:'3′ (downstream)'} : {seq:up,tm:tmUp,side:'5′ (upstream)'};
   const revAlts = br ? br.alts.map(x=>({len:x.L, tm:x.tm, primer:rc(x.seq)})) : [];
   return {
     fwd:{seq:fwd, up, core, dn, tm:tmF, anchorTm:anchor.tm, anchorSeq:anchor.seq, anchorSide:anchor.side, alts:armAlts},
@@ -882,7 +883,7 @@ function parseTargets(line, refSeq, cdsStart, useObserved){
         const aa=to.toUpperCase();
         const obs = useObserved ? observedCodonFor(res, aa) : null;
         const codon = obs || ECOLI[aa];
-        if(!codon) return {error:`Amminoacido sconosciuto in "${p}".`};
+        if(!codon) return {error:`Unknown amino acid in "${p}".`};
         out.push({res, codon, label:(m[1]||'')+res+aa, aa, fromSeq:!!obs});
       }
     } else return {error:`Non riesco a leggere "${p}". Usa L20x, L20Y oppure 20:GTG.`};
@@ -894,7 +895,7 @@ function parseTargets(line, refSeq, cdsStart, useObserved){
     t.refCodon=cod; t.refAA=CODON[cod]||'X';
   }
   out.sort((a,b)=>a.res-b.res);
-  if(out.length>1 && out[out.length-1].res-out[0].res>6) return {error:'Le mutazioni combinate devono stare entro ~6 residui.'};
+  if(out.length>1 && out[out.length-1].res-out[0].res>6) return {error:'Combined mutations must lie within ~6 residues of each other.'};
   return {targets:out};
 }
 
@@ -935,7 +936,7 @@ async function unzip(buf){
   for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--){
     if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
   }
-  if(eocd<0) throw new Error('Archivio ZIP non valido.');
+  if(eocd<0) throw new Error('Not a valid ZIP archive.');
   const nEnt=dv.getUint16(eocd+10,true);
   let off=dv.getUint32(eocd+16,true);
   const files={};
@@ -1066,14 +1067,17 @@ function download(blob,name){
    8. Inventario
    ========================================================================= */
 const SEED_PRIMERS = [];
+const STATI={'disponibile':'available','ordinato':'ordered','esaurito':'out of stock'};
+function normStatus(v){const k=String(v==null?'':v).toLowerCase().trim();return STATI[k]||v||'available';}
 let INV = DB.get('inventory', null);
+if(INV) INV.forEach(p=>{ p.status=normStatus(p.status); });
 let INV_UNDO=null;
 let SYNC_HOOK=null;
 function seedInventory(force){
   if(INV && !force) return;
   INV = SEED_PRIMERS.map((p,i)=>({
     id:'s'+i, name:p.name, seq:p.seq, tm:p.tm, note:p.note||'',
-    origin:(p.file||'')+(p.sheet?' · '+p.sheet:''), status:'disponibile', loc:'', added:''
+    origin:(p.file||'')+(p.sheet?' · '+p.sheet:''), status:'available', loc:'', added:''
   }));
   DB.set('inventory',INV);
 }
@@ -1102,17 +1106,17 @@ function findInInventory(seq){
   for(const p of INV){
     const q=(p.seq||'').toUpperCase();
     if(!q) continue;
-    if(q===s) hits.push({p,kind:'identico'});
-    else if(q===r) hits.push({p,kind:'complementare inverso'});
-    else if(iupacCovers(q,s)) hits.push({p,kind:'versione a saturazione'});
-    else if(iupacCovers(q,r)) hits.push({p,kind:'versione a saturazione (rev-comp)'});
+    if(q===s) hits.push({p,kind:'identical'});
+    else if(q===r) hits.push({p,kind:'reverse complement'});
+    else if(iupacCovers(q,s)) hits.push({p,kind:'saturation version'});
+    else if(iupacCovers(q,r)) hits.push({p,kind:'saturation version (rev-comp)'});
     // "contenuto" è utile solo fra primer quasi della stessa lunghezza (il caso ±1 nt):
     // un 17-mero dentro un 44-mero è una coincidenza, non una corrispondenza
-    else if(Math.abs(q.length-s.length)<=6 && (q.includes(s)||s.includes(q))) hits.push({p,kind:'contenuto'});
-    else if(Math.abs(q.length-s.length)<=6 && (q.includes(r)||r.includes(q))) hits.push({p,kind:'contenuto (rev-comp)'});
+    else if(Math.abs(q.length-s.length)<=6 && (q.includes(s)||s.includes(q))) hits.push({p,kind:'contained'});
+    else if(Math.abs(q.length-s.length)<=6 && (q.includes(r)||r.includes(q))) hits.push({p,kind:'contained (rev-comp)'});
   }
-  const rank={'identico':0,'complementare inverso':1,'versione a saturazione':2,
-    'versione a saturazione (rev-comp)':3,'contenuto':4,'contenuto (rev-comp)':5};
+  const rank={'identical':0,'reverse complement':1,'saturation version':2,
+    'saturation version (rev-comp)':3,'contained':4,'contained (rev-comp)':5};
   // a parità di tipo, vince quello di lunghezza più simile: è il primer davvero corrispondente
   hits.sort((a,b)=>rank[a.kind]-rank[b.kind]
     || Math.abs(a.p.seq.length-s.length)-Math.abs(b.p.seq.length-s.length));
@@ -1143,11 +1147,11 @@ let refSel = null;
 function refsSave(){DB.set('refs',REFS);}
 function renderRefList(){
   const el=$('#refList'); el.innerHTML='';
-  if(!REFS.length) el.innerHTML='<div class="hint">Nessuna sequenza salvata.</div>';
+  if(!REFS.length) el.innerHTML='<div class="hint">No sequences saved yet.</div>';
   REFS.forEach((r,i)=>{
     const d=document.createElement('div');
     d.className='it'+(refSel===i?' on':'');
-    d.innerHTML=`<b>${xmlEsc(r.name)}</b><br><span class="hint">${r.seq.length} nt · CDS da ${r.cds} · ${Math.floor((r.seq.length-r.cds+1)/3)} codoni</span>`;
+    d.innerHTML=`<b>${xmlEsc(r.name)}</b><br><span class="hint">${r.seq.length} nt · CDS from ${r.cds} · ${Math.floor((r.seq.length-r.cds+1)/3)} codons</span>`;
     d.onclick=()=>{refSel=i; fillRefEditor(); renderRefList();};
     el.appendChild(d);
   });
@@ -1164,17 +1168,17 @@ function fillRefEditor(){
 function cdsCheck(seq,cds){
   const start=cds-1;
   const out={avvisi:[], ok:true};
-  if(start<0||start>=seq.length){ out.ok=false; out.avvisi.push('L\'inizio del CDS è fuori dalla sequenza.'); return out; }
+  if(start<0||start>=seq.length){ out.ok=false; out.avvisi.push('The CDS start lies outside the sequence.'); return out; }
   const first=seq.slice(start,start+3).toUpperCase();
   out.primoCodone=first;
-  if(first!=='ATG'){ out.ok=false; out.avvisi.push(`Il CDS non comincia con ATG ma con ${first}: la numerazione dei residui sarà sbagliata. Usa "Trova ORF più lungo".`); }
+  if(first!=='ATG'){ out.ok=false; out.avvisi.push(`The CDS starts with ${first} instead of ATG: residue numbering will be wrong. Use "Find longest ORF".`); }
   const prot=translate(seq.slice(start));
   const stop=prot.indexOf('*');
   out.residui = stop>=0 ? stop : prot.length;
   out.fineCds = stop>=0 ? start+(stop+1)*3 : seq.length;
   out.prot=prot;
-  if(stop<0) out.avvisi.push('Non trovo un codone di stop: controlla la sequenza o la cornice di lettura.');
-  else if(out.residui<50) out.avvisi.push(`Lo stop arriva già al residuo ${out.residui+1}: probabilmente la cornice di lettura è sfasata.`);
+  if(stop<0) out.avvisi.push('No stop codon found: check the sequence or the reading frame.');
+  else if(out.residui<50) out.avvisi.push(`The stop already falls at residue ${out.residui+1}: the reading frame is probably shifted.`);
   return out;
 }
 function refPreview(){
@@ -1182,29 +1186,29 @@ function refPreview(){
   const el=$('#refPreview');
   if(!seq){el.innerHTML='';return;}
   const c=cdsCheck(seq,cds);
-  el.innerHTML=`<b>Lunghezza</b><div>${seq.length} nt</div>
-    <b>Primo codone</b><div class="mono">${c.primoCodone||'—'} ${c.primoCodone==='ATG'?'<span class="pill ok">ATG</span>':'<span class="pill bad">non è ATG</span>'}</div>
-    <b>Residui</b><div>${c.residui} (dal CDS al primo stop)</div>
-    <b>Proteina</b><div class="mono" style="word-break:break-all">${xmlEsc((c.prot||'').slice(0,90))}${(c.prot||'').length>90?'…':''}</div>
-    ${c.avvisi.length?`<b>Avvisi</b><div>${c.avvisi.map(a=>`<span class="pill warn">${xmlEsc(a)}</span>`).join('<br>')}</div>`:''}`;
+  el.innerHTML=`<b>Length</b><div>${seq.length} nt</div>
+    <b>First codon</b><div class="mono">${c.primoCodone||'—'} ${c.primoCodone==='ATG'?'<span class="pill ok">ATG</span>':'<span class="pill bad">not ATG</span>'}</div>
+    <b>Residues</b><div>${c.residui} (CDS to first stop)</div>
+    <b>Protein</b><div class="mono" style="word-break:break-all">${xmlEsc((c.prot||'').slice(0,90))}${(c.prot||'').length>90?'…':''}</div>
+    ${c.avvisi.length?`<b>Warnings</b><div>${c.avvisi.map(a=>`<span class="pill warn">${xmlEsc(a)}</span>`).join('<br>')}</div>`:''}`;
 }
 $('#refSeq').addEventListener('input',refPreview);
 $('#refCds').addEventListener('input',refPreview);
-$('#refNew').onclick=()=>{REFS.push({name:'Nuova sequenza',cds:1,seq:''});refSel=REFS.length-1;refsSave();renderRefList();fillRefEditor();};
+$('#refNew').onclick=()=>{REFS.push({name:'New sequence',cds:1,seq:''});refSel=REFS.length-1;refsSave();renderRefList();fillRefEditor();};
 $('#refSave').onclick=()=>{
   const seq=cleanSeq($('#refSeq').value);
-  if(!seq){flash('Sequenza vuota.');return;}
-  const o={name:$('#refName').value.trim()||'Senza nome', cds:Math.max(1,+$('#refCds').value||1), seq};
+  if(!seq){flash('The sequence is empty.');return;}
+  const o={name:$('#refName').value.trim()||'Untitled', cds:Math.max(1,+$('#refCds').value||1), seq};
   if(refSel===null||refSel<0){REFS.push(o);refSel=REFS.length-1;} else REFS[refSel]=o;
-  refsSave(); renderRefList(); flash('Sequenza salvata.');
+  refsSave(); renderRefList(); flash('Sequence saved.');
 };
-$('#refDel').onclick=()=>{ if(refSel===null)return; if(!confirm('Eliminare questa sequenza?'))return;
+$('#refDel').onclick=()=>{ if(refSel===null)return; if(!confirm('Delete this sequence?'))return;
   REFS.splice(refSel,1); refSel=REFS.length?0:null; refsSave(); renderRefList(); fillRefEditor(); };
 $('#refFindOrf').onclick=()=>{
-  const seq=cleanSeq($('#refSeq').value); if(!seq){flash('Incolla prima la sequenza.');return;}
+  const seq=cleanSeq($('#refSeq').value); if(!seq){flash('Paste the sequence first.');return;}
   const o=longestORF(seq);
-  if(o.start<0){flash('Nessun ORF trovato.');return;}
-  $('#refCds').value=o.start+1; refPreview(); flash(`ORF di ${o.len} nt (${o.len/3-1} residui) a partire da ${o.start+1}.`);
+  if(o.start<0){flash('No ORF found.');return;}
+  $('#refCds').value=o.start+1; refPreview(); flash(`ORF of ${o.len} nt (${o.len/3-1} residues) starting at ${o.start+1}.`);
 };
 $('#refLoadFile').onclick=()=>$('#refFile').click();
 $('#refFile').onchange=async e=>{
@@ -1212,14 +1216,14 @@ $('#refFile').onchange=async e=>{
   const txt=await f.text();
   $('#refSeq').value=txt;
   if(!$('#refName').value.trim()) $('#refName').value=f.name.replace(/\.[^.]+$/,'');
-  refPreview(); flash('File caricato — controlla il CDS e salva.');
+  refPreview(); flash('File loaded — check the CDS and save.');
   e.target.value='';
 };
 function fillRefSelects(){
   for(const sel of [$('#refPick'),$('#dRef')]){
     const cur=sel.value;
     sel.innerHTML = REFS.length? REFS.map((r,i)=>`<option value="${i}">${xmlEsc(r.name)} (${r.seq.length} nt)</option>`).join('')
-                              : '<option value="">— nessuna sequenza salvata —</option>';
+                              : '<option value="">— no sequences saved —</option>';
     if(cur && REFS[+cur]) sel.value=cur;
   }
   showRefInfo();
@@ -1232,11 +1236,11 @@ function syncRef(from){
 }
 function showRefInfo(){
   const i=+$('#refPick').value, r=REFS[i];
-  if(!r){ $('#refInfo').innerHTML='<div class="hint">Aggiungi una sequenza nella scheda Sequenze.</div>'; return; }
+  if(!r){ $('#refInfo').innerHTML='<div class="hint">Add a sequence in the Sequences tab.</div>'; return; }
   const c=cdsCheck(r.seq,r.cds);
-  $('#refInfo').innerHTML = `<b>Lunghezza</b><div>${r.seq.length} nt</div>
-    <b>CDS</b><div>da ${r.cds} a ${c.fineCds} <span class="mono hint">(${c.primoCodone})</span></div>
-    <b>Residui</b><div>${c.residui}</div>
+  $('#refInfo').innerHTML = `<b>Length</b><div>${r.seq.length} nt</div>
+    <b>CDS</b><div>${r.cds} to ${c.fineCds} <span class="mono hint">(${c.primoCodone})</span></div>
+    <b>Residues</b><div>${c.residui}</div>
     ${c.avvisi.length?`<b></b><div>${c.avvisi.map(a=>`<span class="pill warn">${xmlEsc(a)}</span>`).join('<br>')}</div>`:''}`;
 }
 $('#refPick').onchange=()=>{syncRef($('#refPick')); showRefInfo(); if(CUR!==null&&READS[CUR]) runAlignment(); cbScan();};
@@ -1256,7 +1260,7 @@ drop.addEventListener('drop',e=>handleAb1([...e.dataTransfer.files]));
 $('#ab1input').onchange=e=>{handleAb1([...e.target.files]); e.target.value='';};
 async function handleAb1(files){
   for(const f of files){
-    if(!/\.(ab1|abi|fsa)$/i.test(f.name)){ flash(`${f.name}: non è un .ab1`); continue; }
+    if(!/\.(ab1|abi|fsa)$/i.test(f.name)){ flash(`${f.name}: not an .ab1 file`); continue; }
     try{
       const d=parseAB1(await f.arrayBuffer());
       READS.push({name:f.name, data:d});
@@ -1271,7 +1275,7 @@ function renderReadList(){
   READS.forEach((r,i)=>{
     const d=document.createElement('div');
     d.className='it'+(CUR===i?' on':'');
-    d.innerHTML=`<b>${xmlEsc(r.name)}</b><br><span class="hint">${r.data.bases.length} basi${r.data.sample?' · '+xmlEsc(r.data.sample):''}</span>`;
+    d.innerHTML=`<b>${xmlEsc(r.name)}</b><br><span class="hint">${r.data.bases.length} bases${r.data.sample?' · '+xmlEsc(r.data.sample):''}</span>`;
     d.onclick=()=>{CUR=i; renderReadList(); runAlignment();};
     el.appendChild(d);
   });
@@ -1279,22 +1283,22 @@ function renderReadList(){
 }
 function runAlignment(){
   const ri=+$('#refPick').value, ref=REFS[ri];
-  if(!ref){ flash('Prima salva una sequenza di riferimento.'); goTab('ref'); return; }
+  if(!ref){ flash('Save a reference sequence first.'); goTab('ref'); return; }
   if(CUR===null||!READS[CUR]) return;
   $('#seqEmpty').style.display='none'; $('#seqResult').style.display='';
   const t0=performance.now();
   AL = alignRead(ref.seq, READS[CUR].data);
-  if(!AL){ $('#alnInfo').innerHTML='<div class="hint">Allineamento non riuscito.</div>'; return; }
+  if(!AL){ $('#alnInfo').innerHTML='<div class="hint">Alignment failed.</div>'; return; }
   CALL = callDifferences(ref.seq, ref.cds-1, AL);
   const ms=Math.round(performance.now()-t0);
   const idPct=(AL.identity*100).toFixed(1);
   $('#alnInfo').innerHTML=`
     <b>File</b><div>${xmlEsc(READS[CUR].name)}</div>
-    <b>Filamento</b><div>${AL.strand==='+'?'diretto (+)':'complementare inverso (−)'}</div>
-    <b>Regione del riferimento</b><div>${AL.refStart+1} – ${AL.refEnd} (${AL.refEnd-AL.refStart} nt)</div>
-    <b>Identità</b><div><span class="pill ${AL.identity>0.99?'ok':AL.identity>0.95?'warn':'bad'}">${idPct}%</span> su ${AL.alnLen} posizioni allineate</div>
-    <b>Differenze</b><div>${CALL.diffs.length} a livello di nucleotide</div>
-    <b>Tempo</b><div class="hint">${ms} ms</div>`;
+    <b>Strand</b><div>${AL.strand==='+'?'forward (+)':'reverse complement (−)'}</div>
+    <b>Reference region</b><div>${AL.refStart+1} – ${AL.refEnd} (${AL.refEnd-AL.refStart} nt)</div>
+    <b>Identity</b><div><span class="pill ${AL.identity>0.99?'ok':AL.identity>0.95?'warn':'bad'}">${idPct}%</span> over ${AL.alnLen} aligned positions</div>
+    <b>Differences</b><div>${CALL.diffs.length} at nucleotide level</div>
+    <b>Time</b><div class="hint">${ms} ms</div>`;
   renderDiffs();
   setupChrom();
   renderSummary();
@@ -1320,29 +1324,29 @@ function renderSummary(){
       indel:c.diffs.filter(d=>d.type!=='sub').length});
   });
   SUMMARY=rows;
-  $('#summaryBox').innerHTML=`<table><thead><tr><th>File</th><th>Filamento</th><th>Copertura</th><th class="num">Identità</th>
-    <th>Mutazioni nel CDS</th><th class="num">silenti</th><th class="num">dubbie</th><th class="num">indel</th></tr></thead><tbody>${
+  $('#summaryBox').innerHTML=`<table><thead><tr><th>File</th><th>Strand</th><th>Coverage</th><th class="num">Identity</th>
+    <th>Mutations in the CDS</th><th class="num">silent</th><th class="num">doubtful</th><th class="num">indels</th></tr></thead><tbody>${
     rows.map(r=>r.fail
-      ? `<tr><td><b>${xmlEsc(r.name)}</b></td><td colspan="7"><span class="pill bad">allineamento non riuscito</span></td></tr>`
+      ? `<tr><td><b>${xmlEsc(r.name)}</b></td><td colspan="7"><span class="pill bad">alignment failed</span></td></tr>`
       : `<tr data-pick="${r.i}" style="cursor:pointer">
         <td><b>${xmlEsc(r.name)}</b></td>
-        <td>${r.strand==='+'?'diretto':'inverso'}</td>
+        <td>${r.strand==='+'?'forward':'reverse'}</td>
         <td class="hint">${r.cov} <span class="pill ${r.pct>90?'ok':'warn'}">${r.pct}%</span></td>
         <td class="num">${r.id}%</td>
         <td>${[...r.mut.map(m=>`<span class="pill info">${xmlEsc(m)}</span>`),
-                ...r.silLab.map(m=>`<span class="pill ok" title="codone cambiato, amminoacido invariato">${xmlEsc(m)} silente</span>`)].join(' ')
-          || '<span class="pill warn">parentale</span>'}</td>
+                ...r.silLab.map(m=>`<span class="pill ok" title="codon changed, amino acid unchanged">${xmlEsc(m)} silent</span>`)].join(' ')
+          || '<span class="pill warn">parental</span>'}</td>
         <td class="num">${r.sil||''}</td><td class="num">${r.dubbie||''}</td><td class="num">${r.indel||''}</td></tr>`).join('')}</tbody></table>`;
   $$('#summaryBox [data-pick]').forEach(tr=>tr.onclick=()=>{CUR=+tr.dataset.pick; renderReadList(); runAlignment();});
 }
 let SUMMARY=[];
 $('#sumXlsx').onclick=()=>{
-  const rows=[['File','Filamento','Copertura','Identità %','Mutazioni nel CDS','Silenti','Dubbie','Indel']];
-  for(const r of SUMMARY) rows.push(r.fail? [r.name,'allineamento non riuscito','','','','','','']
-    : [r.name, r.strand==='+'?'diretto':'inverso', r.cov, +r.id,
-       (r.mut.join(' ')+' '+r.silLab.map(s=>s+' (silente)').join(' ')).trim() || 'parentale',
+  const rows=[['File','Strand','Coverage','Identity %','Mutations in the CDS','Silent','Doubtful','Indels']];
+  for(const r of SUMMARY) rows.push(r.fail? [r.name,'alignment failed','','','','','','']
+    : [r.name, r.strand==='+'?'forward':'reverse', r.cov, +r.id,
+       (r.mut.join(' ')+' '+r.silLab.map(s=>s+' (silent)').join(' ')).trim() || 'parental',
        r.sil, r.dubbie, r.indel]);
-  download(xlsxBlob('Sequenziamenti',rows),'riepilogo_sequenziamenti.xlsx');
+  download(xlsxBlob('Sequencing',rows),'sequencing_summary.xlsx');
 };
 function renderDiffs(){
   const box=$('#diffBox');
@@ -1353,12 +1357,12 @@ function renderDiffs(){
   if(!CALL.diffs.length){
     const cop=AL.refEnd-AL.refStart, pieno=cop>=(CALL.cdsEnd-(ref?ref.cds-1:0));
     box.innerHTML = cdsNota +
-      `<div class="pill ok">Clone parentale: nessuna mutazione installata</div>
-      <div class="hint" style="margin-top:6px">La lettura coincide col riferimento su tutte le <b>${cop}</b> basi allineate${
-        pieno?', CDS compreso per intero':''}. È il risultato normale per una colonia che ha ripreso il plasmide di partenza
-      senza mutagenesi (templato o vettore non digerito): capita in ogni libreria, va solo scartata.</div>
-      <div class="hint" style="margin-top:6px">Se invece ti aspettavi una mutazione in questo preciso clone, controlla che il riferimento
-      scelto sia davvero il gene madre e non una sequenza già mutata.</div>`;
+      `<div class="pill ok">Parental clone: no mutation installed</div>
+      <div class="hint" style="margin-top:6px">The read matches the reference at all <b>${cop}</b> aligned bases${
+        pieno?', the whole CDS included':''}. This is the normal result for a colony that took up the starting plasmid
+      without mutagenesis (undigested template or vector): it happens in every library, and you simply discard it.</div>
+      <div class="hint" style="margin-top:6px">If you were expecting a mutation in this particular clone, check that the reference
+      you picked really is the parent gene and not an already mutated sequence.</div>`;
     return;
   }
   const thr=+$('#diffQ').value||0;
@@ -1366,20 +1370,20 @@ function renderDiffs(){
   const fuori=CALL.diffs.filter(d=>!d.codon).length;
   let html=cdsNota;
   if(!sicure.length){
-    html+=`<div class="pill info" style="margin-bottom:8px">Nessuna mutazione affidabile dentro il CDS</div>
-      <div class="hint" style="margin-bottom:8px">Ci sono però ${CALL.diffs.length} differenze in tutto: ${dubbie.length} nel CDS sotto la soglia Q${thr}
-      e ${fuori} fuori dal CDS (cioè prima dell'ATG o dopo il codone di stop, quindi nel vettore).
-      Il <b>CDS</b> è il tratto che viene davvero tradotto in proteina: va dall'ATG iniziale al codone di stop, ed è quello che
-      determina la numerazione dei residui. Qui parte al nucleotide ${ref?ref.cds:'?'} e copre ${c?c.residui:'?'} residui.</div>`;
+    html+=`<div class="pill info" style="margin-bottom:8px">No reliable mutation inside the CDS</div>
+      <div class="hint" style="margin-bottom:8px">There are ${CALL.diffs.length} differences in total, though: ${dubbie.length} inside the CDS below the Q${thr} threshold
+      and ${fuori} outside the CDS (that is, before the ATG or after the stop codon, so in the vector).
+      The <b>CDS</b> is the stretch actually translated into protein: it runs from the starting ATG to the stop codon, and it is what
+      sets the residue numbering. Here it starts at nucleotide ${ref?ref.cds:'?'} and covers ${c?c.residui:'?'} residues.</div>`;
   }
   html+=protTable(sicure);
   if(dubbie.length){
-    html+=`<details style="margin-top:10px"><summary>${dubbie.length} differenze dubbie nel CDS (qualità sotto Q${thr}) — quasi sempre rumore di lettura</summary>${protTable(dubbie)}</details>`;
+    html+=`<details style="margin-top:10px"><summary>${dubbie.length} doubtful differences in the CDS (quality below Q${thr}) — almost always read noise</summary>${protTable(dubbie)}</details>`;
   }
   const others=CALL.diffs.filter(d=>!d.codon);
   if(others.length){
-    html+=`<details style="margin-top:10px"><summary>${others.length} differenze fuori dal CDS o indel</summary><table><thead><tr><th>Tipo</th><th>Posizione</th><th>Rif</th><th>Letto</th><th>Q</th></tr></thead><tbody>`;
-    for(const d of others.slice(0,300)) html+=`<tr><td>${d.type==='sub'?'sostituzione':d.type==='ins'?'inserzione':'delezione'}</td><td class="num">${d.pos+1}</td><td class="mono">${d.ref}</td><td class="mono">${d.read}</td><td class="num">${d.q??'—'}</td></tr>`;
+    html+=`<details style="margin-top:10px"><summary>${others.length} differences outside the CDS, or indels</summary><table><thead><tr><th>Type</th><th>Position</th><th>Ref</th><th>Read</th><th>Q</th></tr></thead><tbody>`;
+    for(const d of others.slice(0,300)) html+=`<tr><td>${d.type==='sub'?'substitution':d.type==='ins'?'insertion':'deletion'}</td><td class="num">${d.pos+1}</td><td class="mono">${d.ref}</td><td class="mono">${d.read}</td><td class="num">${d.q??'—'}</td></tr>`;
     html+='</tbody></table></details>';
   }
   box.innerHTML=html;
@@ -1387,7 +1391,7 @@ function renderDiffs(){
   box.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{
     const res=+b.dataset.inv;
     $('#invQ').value=String(res); goTab('inv'); renderInv();
-    flash(`Primer che citano la posizione ${res}`);
+    flash(`Primers mentioning position ${res}`);
   });
   box.querySelectorAll('[data-des]').forEach(b=>b.onclick=()=>{
     $('#dMuts').value=b.dataset.des; $('#dRef').value=$('#refPick').value; goTab('design'); $('#dGo').click();
@@ -1397,7 +1401,7 @@ function protTable(list){
   if(!list.length) return '';
   let html='';
   {
-    html+='<table><thead><tr><th>Mutazione</th><th>Codone</th><th>Posizione nt</th><th>Qualità</th><th>Azioni</th></tr></thead><tbody>';
+    html+='<table><thead><tr><th>Mutation</th><th>Codon</th><th>nt position</th><th>Quality</th><th>Actions</th></tr></thead><tbody>';
     for(const p of list){
       const q=p.minQ>=99?'—':p.minQ;
       const qp = p.minQ>=30?'ok':p.minQ>=20?'warn':'bad';
@@ -1407,9 +1411,9 @@ function protTable(list){
         <td class="num">${p.nt.map(d=>d.pos+1).join(', ')}</td>
         <td><span class="pill ${qp}">Q ${q}</span></td>
         <td class="sticky-actions">
-          <button class="btn sec sm" data-go="${p.nt[0].pos}">cromatogramma</button>
-          <button class="btn sec sm" data-inv="${p.res}">cerca primer ${p.res}</button>
-          <button class="btn sec sm" data-des="${p.refAA}${p.res}${p.obsAA}">progetta primer</button>
+          <button class="btn sec sm" data-go="${p.nt[0].pos}">chromatogram</button>
+          <button class="btn sec sm" data-inv="${p.res}">find primers ${p.res}</button>
+          <button class="btn sec sm" data-des="${p.refAA}${p.res}${p.obsAA}">design primer</button>
         </td></tr>`;
     }
     html+='</tbody></table>';
@@ -1479,14 +1483,14 @@ function renderProtein(){
     const letter = info.covered ? (info.obsAA==='*'?'*':info.obsAA) : '·';
     const title = info.covered
       ? `${info.refAA}${r} (${AA3[info.refAA]||'?'}) ${info.refCod} → ${info.obsAA} (${AA3[info.obsAA]||'?'}) ${info.obsCod}` +
-        (info.q!=null?` · Q${info.q}`:'') + (info.changed?'':' · nessun cambiamento')
-      : `residuo ${r}: non coperto dalla lettura`;
+        (info.q!=null?` · Q${info.q}`:'') + (info.changed?'':' · no change')
+      : `residue ${r}: not covered by the read`;
     cells.push(`<span class="aa-cell" style="${onlyDiff?'margin-right:10px':''}">
       ${onlyDiff?`<span class="aa-cod" style="font-size:11px;color:#6b7686">${info.refAA}${r}</span>`:''}
       <span class="aa-chip ${cls}${lowq?' aa-lowq':''}" data-res="${r}" title="${xmlEsc(title)}">${letter}</span>${
       (showCod||onlyDiff)?`<span class="aa-cod">${info.covered?info.obsCod:'...'}</span>`:''}</span>`);
   }
-  if(!cells.length){ box.innerHTML='<span class="hint">Nessun residuo da mostrare.</span>'; return; }
+  if(!cells.length){ box.innerHTML='<span class="hint">No residues to show.</span>'; return; }
   // 10 residui per gruppo, con il numero del primo di ogni riga
   const per = onlyDiff ? cells.length : 10;
   let html='<div class="aa-row">';
@@ -1506,7 +1510,7 @@ function renderProtein(){
 function jumpToRef(refPos){
   for(const [q,v] of refByReadIdx) if(v.pos===refPos){ chView.center=q; $('#chPos').value=q; drawChrom();
     $('#chrom').scrollIntoView({behavior:'smooth',block:'center'}); return; }
-  flash('Posizione non coperta dalla lettura.');
+  flash('Position not covered by the read.');
 }
 $('#diffQ').addEventListener('input',()=>{if(CALL){renderDiffs();renderSummary();renderProtein();drawChrom();}});
 $('#chPos').oninput=e=>{chView.center=+e.target.value;drawChrom();};
@@ -1621,7 +1625,7 @@ function drawChrom(){
     ctx.fillText('aa', 3, 250);
   }
   const first=refByReadIdx?refByReadIdx.get(from):null;
-  $('#chLabel').textContent = `basi ${from+1}–${to} della lettura${first?` · riferimento ${first.pos+1}`:''}`;
+  $('#chLabel').textContent = `bases ${from+1}–${to} of the read${first?` · reference ${first.pos+1}`:''}`;
   // allineamento testuale
   renderAlnText(from,to);
 }
@@ -1633,7 +1637,7 @@ function renderAlnText(from,to){
     const rb=m? (m.ref==='-'?'-':m.ref) : ' ';
     l1+=b; l2+= (rb===b?'|':(rb===' '?' ':'·')); l3+=rb;
   }
-  $('#alnText').innerHTML = `lettura  ${xmlEsc(l1)}\n         ${xmlEsc(l2)}\nrifer.   ${xmlEsc(l3)}`;
+  $('#alnText').innerHTML = `read  ${xmlEsc(l1)}\n      ${xmlEsc(l2)}\nref.  ${xmlEsc(l3)}`;
 }
 window.addEventListener('resize',()=>{if(AL)drawChrom();});
 
@@ -1645,9 +1649,9 @@ function tmOpts(){ const p=NEB_PRODUCTS[0]; return {ct:500/1000, monosalt:NEB_BU
 $('#dClear').onclick=()=>{$('#dMuts').value='';$('#dOutPanel').style.display='none';$('#dStatus').textContent='';};
 $('#dGo').onclick=()=>{
   const ri=+$('#dRef').value, ref=REFS[ri];
-  if(!ref){ flash('Serve una sequenza di riferimento.'); goTab('ref'); return; }
+  if(!ref){ flash('A reference sequence is needed.'); goTab('ref'); return; }
   const lines=$('#dMuts').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  if(!lines.length){ flash('Scrivi almeno una mutazione.'); return; }
+  if(!lines.length){ flash('Type at least one mutation.'); return; }
   const opt={rule:$('#dRule').value, tmTarget:+$('#dTm').value, block:+$('#dOverlap').value,
              maxLen:+$('#dMax').value, tmOpt:tmOpts()};
   const useObs=$('#dUseObs').checked;
@@ -1662,77 +1666,77 @@ $('#dGo').onclick=()=>{
   }
   $('#dOut').innerHTML=cards.join('');
   $('#dOutPanel').style.display='';
-  $('#dStatus').textContent=`${lines.length} richieste elaborate`;
+  $('#dStatus').textContent=`${lines.length} request${lines.length===1?'':'s'} processed`;
   bindCardButtons();
 };
 function tmTxt(t){
   if(!t) return '—';
-  if(t.tooMany) return 'troppe basi degenerate';
+  if(t.tooMany) return 'too many degenerate bases';
   if(Math.abs(t.max-t.min)<0.05) return t.mean.toFixed(1)+' °C';
-  return `${t.min.toFixed(1)}–${t.max.toFixed(1)} °C (media ${t.mean.toFixed(1)})`;
+  return `${t.min.toFixed(1)}–${t.max.toFixed(1)} °C (mean ${t.mean.toFixed(1)})`;
 }
 function invBadge(seq, label){
   const hits=findInInventory(seq);
-  if(!hits.length) return `<span class="pill bad">da ordinare</span>`;
+  if(!hits.length) return `<span class="pill bad">to order</span>`;
   const h=hits[0];
   const dove=`<b>${xmlEsc(h.p.name)}</b>${h.p.origin?' · '+xmlEsc(h.p.origin):''}${h.p.loc?' · '+xmlEsc(h.p.loc):''}`;
-  if(h.kind==='identico'||h.kind==='complementare inverso')
-    return `<span class="pill ok">già in laboratorio</span> <span class="hint">${dove} — ${h.kind}</span>`;
-  if(h.kind.startsWith('versione a saturazione'))
-    return `<span class="pill bad">da ordinare</span> <span class="hint">esiste la versione degenerata ${dove}, ma darebbe l'intera libreria invece di questo singolo mutante</span>`;
-  return `<span class="pill warn">da ordinare</span> <span class="hint">simile a ${dove} (${h.kind})</span>`;
+  if(h.kind==='identical'||h.kind==='reverse complement')
+    return `<span class="pill ok">already in the lab</span> <span class="hint">${dove} — ${h.kind}</span>`;
+  if(h.kind.startsWith('saturation version'))
+    return `<span class="pill bad">to order</span> <span class="hint">the degenerate version ${dove} exists, but it would give the whole library instead of this single mutant</span>`;
+  return `<span class="pill warn">to order</span> <span class="hint">similar to ${dove} (${h.kind})</span>`;
 }
 function primerCard(line, targets, res, opt){
   const base=targets.map(t=>t.label).join('+').replace(/[^A-Za-z0-9+]/g,'');
   const nameF=base+'_F', nameR=targets[0].label.replace(/[^A-Za-z0-9]/g,'')+'_R';
   const refCheck=targets.map(t=>`${t.refAA}${t.res}`).join(', ');
   const warn = targets.some(t=>/^[A-Z]/.test(t.label) && t.label[0]!==t.refAA && /^[A-Z]\d/.test(t.label))
-    ? `<div><span class="pill warn">attenzione</span> <span class="hint">nel riferimento la posizione è ${refCheck} — controlla la numerazione</span></div>` : '';
+    ? `<div><span class="pill warn">check</span> <span class="hint">in the reference that position is ${refCheck} — check the numbering</span></div>` : '';
   const f=res.fwd, r=res.rev;
   const seqHtml = `<span class="up">${f.up}</span><span class="mut">${f.core}</span><span class="dn">${f.dn}</span>`;
   const altsHtml = (alts,name) => !alts || !alts.length ? '' :
-    `<div class="hint" style="margin-top:3px">varianti (braccio allungato o accorciato): ${alts.map(a=>
-      `<button class="btn sec sm" data-alt="${xmlEsc(a.primer)}" data-name="${xmlEsc(name)}" title="${xmlEsc(a.primer)}">${a.primer.length} nt · braccio ${a.tm.toFixed(1)} °C</button>`).join(' ')}</div>`;
+    `<div class="hint" style="margin-top:3px">variants (arm lengthened or shortened): ${alts.map(a=>
+      `<button class="btn sec sm" data-alt="${xmlEsc(a.primer)}" data-name="${xmlEsc(name)}" title="${xmlEsc(a.primer)}">${a.primer.length} nt · arm ${a.tm.toFixed(1)} °C</button>`).join(' ')}</div>`;
   const posHits = findByPosition(targets[0].res);
   const posHtml = posHits.length
-    ? `<details style="margin-top:6px"><summary>${posHits.length} primer in inventario con la posizione ${targets[0].res}</summary>
+    ? `<details style="margin-top:6px"><summary>${posHits.length} inventory primers mentioning position ${targets[0].res}</summary>
        <table><tbody>${posHits.map(p=>`<tr><td><b>${xmlEsc(p.name)}</b></td><td class="mono" style="font-size:12px">${xmlEsc(p.seq)}</td><td class="hint">${xmlEsc(p.origin||'')}</td></tr>`).join('')}</tbody></table></details>`
     : '';
   return `<div class="card">
-    <h4>${xmlEsc(line)} &nbsp;<span class="hint">riferimento: ${xmlEsc(refCheck)} · sovrapposizione ${res.overlap} nt · regola ${opt.rule}</span>
-      ${targets.some(t=>t.fromSeq)?`<span class="pill ok" title="${xmlEsc(targets.filter(t=>t.fromSeq).map(t=>t.label+' = '+t.codon).join(', '))}">codone dal sequenziamento</span>`:''}</h4>
+    <h4>${xmlEsc(line)} &nbsp;<span class="hint">reference: ${xmlEsc(refCheck)} · overlap ${res.overlap} nt · rule ${opt.rule}</span>
+      ${targets.some(t=>t.fromSeq)?`<span class="pill ok" title="${xmlEsc(targets.filter(t=>t.fromSeq).map(t=>t.label+' = '+t.codon).join(', '))}">codon from the read</span>`:''}</h4>
     ${warn}
     <div style="margin:8px 0">
-      <div><b>${xmlEsc(nameF)}</b> &nbsp;<span class="hint">${f.seq.length} nt · ${gcPct(f.anchorSeq)}% GC sul braccio ${f.anchorSide}</span></div>
+      <div><b>${xmlEsc(nameF)}</b> &nbsp;<span class="hint">${f.seq.length} nt · ${gcPct(f.anchorSeq)}% GC on the ${f.anchorSide} arm</span></div>
       <div class="primerseq">${seqHtml}</div>
-      <div class="hint">Tm intero primer: ${tmTxt(f.tm)} &nbsp;·&nbsp; Tm braccio ${f.anchorSide}: <b>${tmTxt(f.anchorTm)}</b></div>
+      <div class="hint">Tm of the whole primer: ${tmTxt(f.tm)} &nbsp;·&nbsp; Tm of the ${f.anchorSide} arm: <b>${tmTxt(f.anchorTm)}</b></div>
       <div style="margin-top:4px">${invBadge(f.seq)}
-        <button class="btn sec sm" data-add="${xmlEsc(f.seq)}" data-name="${xmlEsc(nameF)}">+ lista d'ordine</button>
-        <button class="btn sec sm" data-copy="${xmlEsc(f.seq)}">copia</button></div>
+        <button class="btn sec sm" data-add="${xmlEsc(f.seq)}" data-name="${xmlEsc(nameF)}">+ order list</button>
+        <button class="btn sec sm" data-copy="${xmlEsc(f.seq)}">copy</button></div>
       ${altsHtml(f.alts, nameF)}
     </div>
     <div style="margin:8px 0;border-top:1px solid var(--line);padding-top:8px">
-      <div><b>${xmlEsc(nameR)}</b> &nbsp;<span class="hint">reverse non mutagenico · ${r.seq.length} nt · ${gcPct(r.seq)}% GC</span></div>
+      <div><b>${xmlEsc(nameR)}</b> &nbsp;<span class="hint">non-mutagenic reverse · ${r.seq.length} nt · ${gcPct(r.seq)}% GC</span></div>
       <div class="primerseq">${r.seq}</div>
-      <div class="hint">Tm: <b>${tmTxt(r.tm)}</b> &nbsp;·&nbsp; appaia la regione ${res.startNt-r.seq.length+1}–${res.startNt} del riferimento</div>
+      <div class="hint">Tm: <b>${tmTxt(r.tm)}</b> &nbsp;·&nbsp; anneals to region ${res.startNt-r.seq.length+1}–${res.startNt} of the reference</div>
       <div style="margin-top:4px">${invBadge(r.seq)}
-        <button class="btn sec sm" data-add="${xmlEsc(r.seq)}" data-name="${xmlEsc(nameR)}">+ lista d'ordine</button>
-        <button class="btn sec sm" data-copy="${xmlEsc(r.seq)}">copia</button></div>
+        <button class="btn sec sm" data-add="${xmlEsc(r.seq)}" data-name="${xmlEsc(nameR)}">+ order list</button>
+        <button class="btn sec sm" data-copy="${xmlEsc(r.seq)}">copy</button></div>
       ${altsHtml(r.alts, nameR)}
     </div>
     ${posHtml}
   </div>`;
 }
 function bindCardButtons(){
-  $$('#dOut [data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.copy);flash('Copiato.');});
+  $$('#dOut [data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.copy);flash('Copied.');});
   $$('#dOut [data-alt]').forEach(b=>b.onclick=()=>{
     const seq=b.dataset.alt;
     ORDER.push({name:b.dataset.name+'_'+seq.length+'nt', seq, scale:'25 nmol', purif:'Standard desalting'});
-    DB.set('order',ORDER); renderOrder(); flash(`Variante da ${seq.length} nt aggiunta alla lista d'ordine.`);
+    DB.set('order',ORDER); renderOrder(); flash(`${seq.length} nt variant added to the order list.`);
   });
   $$('#dOut [data-add]').forEach(b=>b.onclick=()=>{
     ORDER.push({name:b.dataset.name, seq:b.dataset.add, scale:'25 nmol', purif:'Standard desalting'});
-    DB.set('order',ORDER); renderOrder(); flash('Aggiunto alla lista d\'ordine.');
+    DB.set('order',ORDER); renderOrder(); flash('Added to the order list.');
   });
 }
 /* =========================================================================
@@ -1774,13 +1778,13 @@ function cbRefreshMother(){
   const sel=$('#cbMother');
   sel.innerHTML = READS.length
     ? READS.map((r,i)=>`<option value="${i}">${xmlEsc(r.name)}</option>`).join('')
-    : '<option value="">— nessun sequenziamento caricato —</option>';
+    : '<option value="">— no reads loaded —</option>';
 }
 /** Legge le mutazioni di tutte le letture e costruisce il pool selezionabile. */
 function cbScan(){
   try{ cbScanInner(); }
   catch(e){
-    $('#cbPool').innerHTML=`<span class="pill bad">errore nella lettura delle mutazioni</span>
+    $('#cbPool').innerHTML=`<span class="pill bad">error while reading the mutations</span>
       <div class="hint mono" style="margin-top:6px">${xmlEsc(e&&e.message?e.message:String(e))}</div>`;
     $('#cbStatus').textContent='';
   }
@@ -1788,12 +1792,12 @@ function cbScan(){
 function cbScanInner(){
   const ref=REFS[+$('#dRef').value];
   const say=(cls,msg)=>{ $('#cbPool').innerHTML=`<span class="pill ${cls}">${msg}</span>`; $('#cbStatus').textContent=''; };
-  if(!ref){ say('warn','Scegli una sequenza di riferimento nella scheda Sequenze, poi torna qui.'); return; }
-  if(!READS.length){ say('warn','Nessun file .ab1 caricato: trascinali nella scheda Sequenziamento.'); return; }
+  if(!ref){ say('warn','Pick a reference sequence in the Sequences tab, then come back here.'); return; }
+  if(!READS.length){ say('warn','No .ab1 files loaded: drop them in the Sequencing tab.'); return; }
   ensureAligned(ref);
   const male=READS.filter(r=>!r.cache||!r.cache.buono);
   if(male.length===READS.length){
-    say('bad','Nessuna lettura si allinea bene a <b>'+xmlEsc(ref.name)+'</b>: con ogni probabilità è la sequenza di riferimento sbagliata.'); return;
+    say('bad','No read aligns well to <b>'+xmlEsc(ref.name)+'</b>: this is almost certainly the wrong reference sequence.'); return;
   }
   const thr=+$('#cbQ').value||30, sil=$('#cbSilent').checked;
   const mi=+$('#cbMother').value;
@@ -1821,46 +1825,46 @@ function cbScanInner(){
     if(CB.pool[i].res===CB.pool[j].res) CB.incompatibili.push([CB.pool[i],CB.pool[j]]);
   const fixedHtml = fixed.length
     ? fixed.map(m=>`<span class="pill info">${xmlEsc(m.label)} <span class="mono">${m.refCodon}→${m.codon}</span></span>`).join(' ')
-    : '<span class="pill warn">la madre non ha mutazioni: sarà il semplice riferimento</span>';
+    : '<span class="pill warn">the parent carries no mutation: it is simply the reference</span>';
   $('#cbPool').innerHTML=`
-    <div style="margin-bottom:8px"><b>Mutazione fissa</b> (dalla madre ${xmlEsc(CB.mother?CB.mother.name:'—')}): ${fixedHtml}</div>
-    <div><b>Mutazioni disponibili</b> — togli la spunta a quelle che non vuoi combinare</div>
-    ${CB.pool.length? `<table><thead><tr><th></th><th>Mutazione</th><th>Codone</th><th class="num">Q</th><th>Vista in</th></tr></thead><tbody>${
+    <div style="margin-bottom:8px"><b>Fixed mutation</b> (from parent ${xmlEsc(CB.mother?CB.mother.name:'—')}): ${fixedHtml}</div>
+    <div><b>Available mutations</b> — untick the ones you do not want to combine</div>
+    ${CB.pool.length? `<table><thead><tr><th></th><th>Mutation</th><th>Codon</th><th class="num">Q</th><th>Seen in</th></tr></thead><tbody>${
       CB.pool.map((m,i)=>`<tr><td><input type="checkbox" data-pool="${i}" checked></td>
-        <td><b>${xmlEsc(m.label)}</b> <span class="hint">${AA3[m.refAA]||''} → ${AA3[m.obsAA]||''}${m.silent?' · silente':''}</span></td>
+        <td><b>${xmlEsc(m.label)}</b> <span class="hint">${AA3[m.refAA]||''} → ${AA3[m.obsAA]||''}${m.silent?' · silent':''}</span></td>
         <td class="mono">${m.refCodon} → <b>${m.codon}</b></td>
         <td class="num">${m.q}</td>
         <td class="hint">${xmlEsc(m.fonti.join(', '))}</td></tr>`).join('')}</tbody></table>`
-      : `<div style="margin-top:6px"><span class="pill warn">niente da combinare</span>
-         <div class="hint" style="margin-top:4px">Gli altri ${READS.length-1} sequenziamenti non portano mutazioni diverse da quelle della madre.
-         Possibili motivi: ${CB.escluse.length?`<b>${CB.escluse.length} mutazioni sono state escluse</b> perché su residui già mutati dalla madre; `:''}
-         la qualità minima è ${thr} e sopra quella soglia non resta nulla${sil?'':'; i cambi silenti sono esclusi (c\'è la spunta qui sopra)'};
-         oppure gli altri cloni sono parentali. Controlla il riepilogo nella scheda Sequenziamento.</div></div>`}
-    ${CB.escluse.length? `<div class="hint" style="margin-top:8px"><span class="pill warn">escluse</span>
+      : `<div style="margin-top:6px"><span class="pill warn">nothing to combine</span>
+         <div class="hint" style="margin-top:4px">The other ${READS.length-1} reads carry no mutation beyond the parent's.
+         Possible reasons: ${CB.escluse.length?`<b>${CB.escluse.length} mutations were excluded</b> because they sit on residues the parent has already mutated; `:''}
+         the minimum quality is ${thr} and nothing survives that threshold${sil?'':'; silent changes are excluded (see the tickbox above)'};
+         or the other clones are parental. Check the summary in the Sequencing tab.</div></div>`}
+    ${CB.escluse.length? `<div class="hint" style="margin-top:8px"><span class="pill warn">excluded</span>
       ${CB.escluse.map(m=>`<b>${xmlEsc(m.label)}</b>`).join(', ')} —
-      la madre ha già mutato ${CB.escluse.length>1?'quei residui':'quel residuo'}, quindi ${CB.escluse.length>1?'sarebbero alternative':'sarebbe un\'alternativa'}
-      alla mutazione fissa, non ${CB.escluse.length>1?'aggiunte':'un\'aggiunta'}.</div>`:''}
-    ${CB.incompatibili.length? `<div class="hint" style="margin-top:6px"><span class="pill info">mai insieme</span>
-      ${CB.incompatibili.map(([a,b])=>`${xmlEsc(a.label)} e ${xmlEsc(b.label)}`).join('; ')} — stesso residuo.
-      Le combinazioni che le contengono entrambe non vengono generate.</div>`:''}`;
+      the parent has already mutated ${CB.escluse.length>1?'those residues':'that residue'}, so ${CB.escluse.length>1?'they would be alternatives':'it would be an alternative'}
+      to the fixed mutation, not ${CB.escluse.length>1?'additions':'an addition'}.</div>`:''}
+    ${CB.incompatibili.length? `<div class="hint" style="margin-top:6px"><span class="pill info">never together</span>
+      ${CB.incompatibili.map(([a,b])=>`${xmlEsc(a.label)} and ${xmlEsc(b.label)}`).join('; ')} — same residue.
+      Combinations containing both are not generated.</div>`:''}`;
   CB.fixed=fixed;
-  $('#cbStatus').textContent=`${CB.pool.length} mutazioni disponibili`;
+  $('#cbStatus').textContent=`${CB.pool.length} mutations available`;
 }
 /** Genera tutte le combinazioni e i primer necessari. */
 function cbGenerate(){
   try{ cbGenerateInner(); }
   catch(e){
-    $('#cbOut').innerHTML=`<span class="pill bad">errore nella generazione</span>
+    $('#cbOut').innerHTML=`<span class="pill bad">error while generating</span>
       <div class="hint mono" style="margin-top:6px">${xmlEsc(e&&e.message?e.message:String(e))}</div>`;
   }
 }
 function cbGenerateInner(){
   const ref=REFS[+$('#dRef').value];
   const bad=m=>{ $('#cbOut').innerHTML=`<span class="pill bad">${m}</span>`; };
-  if(!ref){ bad('Manca la sequenza di riferimento.'); return; }
-  if(!CB.mother){ bad('Nessun plasmide madre: carica i .ab1 e premi "Rileggi le mutazioni".'); return; }
+  if(!ref){ bad('The reference sequence is missing.'); return; }
+  if(!CB.mother){ bad('No parent plasmid: load the .ab1 files and press "Re-read the mutations".'); return; }
   const chosen=[...document.querySelectorAll('#cbPool [data-pool]')].filter(c=>c.checked).map(c=>CB.pool[+c.dataset.pool]);
-  if(!chosen.length){ bad('Nessuna mutazione selezionata da combinare con quella della madre.'); return; }
+  if(!chosen.length){ bad('No mutation selected to combine with the parent\'s.'); return; }
   const maxN=Math.min(+$('#cbMax').value||4, chosen.length);
   const spanMax=maxClusterSpan(+$('#dOverlap').value||15, +$('#dMax').value||60);
   const span=Math.min(+$('#cbCluster').value||8, spanMax);
@@ -1871,7 +1875,7 @@ function cbGenerateInner(){
   // templato di partenza = il plasmide madre, cioè il riferimento con le sue sostituzioni
   const T0 = CB.mother.cache && CB.mother.cache.c ? CB.mother.cache.c.obsSeq : ref.seq;
   if(T0.slice(cdsStart, CALLcdsEnd(ref)).includes('-')){
-    $('#cbOut').innerHTML='<span class="pill bad">Il plasmide madre ha una delezione dentro il CDS: controlla il sequenziamento.</span>';
+    $('#cbOut').innerHTML='<span class="pill bad">The parent plasmid has a deletion inside the CDS: check the read.</span>';
     return;
   }
   // tutte le combinazioni di dimensione 1..maxN, scartando quelle impossibili
@@ -1885,7 +1889,7 @@ function cbGenerateInner(){
     }
   };
   rec(0, []);
-  if(combos.length>2000){ flash('Troppe combinazioni: abbassa il massimo per variante.'); return; }
+  if(combos.length>2000){ flash('Too many combinations: lower the maximum per variant.'); return; }
   // cache dei primer: dipendono dal gruppo e dal contesto locale del templato
   const cache=new Map();
   const primers=new Map();                 // sequenza -> {name, role, seq, muts}
@@ -1910,10 +1914,10 @@ function cbGenerateInner(){
           const rStart=d.startNt-d.rev.seq.length;
           const dentro=m=>{const p=cdsStart+(m.res-1)*3; return p+3>Math.min(fStart,rStart) && p<fEnd;};
           const bg=applied.filter(dentro);
-          const sfx=bg.length? '_su_'+bg.map(m=>m.label.replace('=','')).join('_') : '';
+          const sfx=bg.length? '_on_'+bg.map(m=>m.label.replace('=','')).join('_') : '';
           const base=cl.map(m=>m.label.replace('=','')).join('_');
-          got={ F:{name:base+sfx+'_F', seq:d.fwd.seq, tm:d.fwd.anchorTm, role:'mutagenico F', bg:bg.map(m=>m.label)},
-                R:{name:`${cl[0].refAA}${cl[0].res}${sfx}_R`, seq:d.rev.seq, tm:d.rev.tm, role:'interno R', bg:bg.map(m=>m.label)},
+          got={ F:{name:base+sfx+'_F', seq:d.fwd.seq, tm:d.fwd.anchorTm, role:'mutagenic F', bg:bg.map(m=>m.label)},
+                R:{name:`${cl[0].refAA}${cl[0].res}${sfx}_R`, seq:d.rev.seq, tm:d.rev.tm, role:'inner R', bg:bg.map(m=>m.label)},
                 overlap:d.overlap };
         }
         cache.set(key, got);
@@ -1956,10 +1960,10 @@ function CALLcdsEnd(ref){
   return ref.seq.length;
 }
 function cbRender(){
-  const nuovi=CB.primers.filter(p=>!findInInventory(p.seq).some(h=>h.kind==='identico'));
+  const nuovi=CB.primers.filter(p=>!findInInventory(p.seq).some(h=>h.kind==='identical'));
   const perLivello={};
   for(const v of CB.variants){ const n=v.combo.length+1; perLivello[n]=(perLivello[n]||0)+1; }
-  const livelli=Object.entries(perLivello).map(([n,c])=>`${c} a ${n} mutazioni`).join(', ');
+  const livelli=Object.entries(perLivello).map(([n,c])=>`${c} with ${n} mutations`).join(', ');
   // controllo: ogni mutazione elencata deve essere davvero installata da un primer
   const guasti=[];
   for(const v of CB.variants){
@@ -1969,65 +1973,65 @@ function cbRender(){
     for(const m of v.combo) if(!fatte.has(m.res+':'+m.codon)) guasti.push(`${v.nome} → ${m.label}`);
   }
   const fissaTxt=(CB.fixed&&CB.fixed.length)
-    ? `<div class="hint" style="margin-top:6px">La mutazione fissa
-       ${CB.fixed.map(m=>`<b>${xmlEsc(m.label.replace('=',''))}</b>`).join(', ')} <b>non ha un primer</b>:
-       è già nel plasmide madre, che userai come templato di partenza. I primer qui sotto sono disegnati su quel templato,
-       quindi la portano già nei bracci.</div>` : '';
+    ? `<div class="hint" style="margin-top:6px">The fixed mutation
+       ${CB.fixed.map(m=>`<b>${xmlEsc(m.label.replace('=',''))}</b>`).join(', ')} <b>has no primer</b>:
+       it is already in the parent plasmid, which you will use as the starting template. The primers below are designed on that template,
+       so they already carry it in their arms.</div>` : '';
   $('#cbOut').innerHTML=`
     <div class="card">
-      <h4>${CB.variants.length} varianti da costruire — ${livelli}</h4>
-      <div>Servono <b>${CB.primers.length}</b> primer distinti in tutto, di cui
-        <b>${nuovi.length}</b> da ordinare e ${CB.primers.length-nuovi.length} già in laboratorio.</div>
+      <h4>${CB.variants.length} variants to build — ${livelli}</h4>
+      <div>They need <b>${CB.primers.length}</b> distinct primers in total:
+        <b>${nuovi.length}</b> to order and ${CB.primers.length-nuovi.length} already in the lab.</div>
       ${fissaTxt}
-      ${guasti.length?`<div style="margin-top:6px"><span class="pill bad">controllo fallito</span>
-        <span class="hint">mutazioni senza primer: ${xmlEsc(guasti.join(', '))}</span></div>`
-        :`<div class="hint" style="margin-top:6px"><span class="pill ok">controllo superato</span>
-        ogni mutazione di ogni variante è installata da un primer.</div>`}
+      ${guasti.length?`<div style="margin-top:6px"><span class="pill bad">check failed</span>
+        <span class="hint">mutations with no primer: ${xmlEsc(guasti.join(', '))}</span></div>`
+        :`<div class="hint" style="margin-top:6px"><span class="pill ok">check passed</span>
+        every mutation of every variant is installed by a primer.</div>`}
       <div class="sticky-actions" style="margin-top:8px">
-        <button class="btn sm" id="cbAddAll">Aggiungi i ${nuovi.length} mancanti alla lista d'ordine</button>
-        <button class="btn sec sm" id="cbXlsx">Esporta tutto in .xlsx</button>
+        <button class="btn sm" id="cbAddAll">Add the ${nuovi.length} missing ones to the order list</button>
+        <button class="btn sec sm" id="cbXlsx">Export everything to .xlsx</button>
       </div>
     </div>
-    <h4 style="margin:12px 0 6px">Primer necessari</h4>
-    <table><thead><tr><th>Nome</th><th>Ruolo</th><th>Sequenza</th><th class="num">nt</th><th class="num">Tm braccio</th><th>Installa</th><th>Serve per queste varianti</th><th>Inventario</th></tr></thead><tbody>${
+    <h4 style="margin:12px 0 6px">Primers needed</h4>
+    <table><thead><tr><th>Name</th><th>Role</th><th>Sequence</th><th class="num">nt</th><th class="num">Arm Tm</th><th>Installs</th><th>Used for these variants</th><th>Inventory</th></tr></thead><tbody>${
       CB.primers.map(p=>`<tr>
         <td><b>${xmlEsc(p.name)}</b></td>
-        <td class="hint">${p.role}${p.bg&&p.bg.length?`<br><span class="pill info" title="questa mutazione cade dentro il primer e ne cambia la sequenza">su ${xmlEsc(p.bg.join(', ').replace(/=/g,''))}</span>`:''}</td>
+        <td class="hint">${p.role}${p.bg&&p.bg.length?`<br><span class="pill info" title="this mutation falls inside the primer and changes its sequence">on ${xmlEsc(p.bg.join(', ').replace(/=/g,''))}</span>`:''}</td>
         <td class="mono" style="font-size:12px;word-break:break-all">${xmlEsc(p.seq)}</td>
         <td class="num">${p.seq.length}</td>
         <td class="num">${p.tm&&!p.tm.tooMany?p.tm.mean.toFixed(1):'—'}</td>
         <td>${p.gruppi.map(g=>`<span class="pill info">${xmlEsc(g)}</span>`).join(' ')}</td>
         <td class="hint">${p.varianti.length===1
             ? xmlEsc(p.varianti[0])
-            : `<b>${p.varianti.length} varianti</b><br>${p.varianti.map(v=>xmlEsc(v)).join('<br>')}`}</td>
+            : `<b>${p.varianti.length} variants</b><br>${p.varianti.map(v=>xmlEsc(v)).join('<br>')}`}</td>
         <td>${invBadge(p.seq)}</td></tr>`).join('')}</tbody></table>
-    <h4 style="margin:14px 0 6px">Varianti</h4>
-    <table><thead><tr><th>Variante</th><th class="num">mut.</th><th class="num">round</th><th>Primer da usare, nell'ordine</th></tr></thead><tbody>${
+    <h4 style="margin:14px 0 6px">Variants</h4>
+    <table><thead><tr><th>Variant</th><th class="num">mut.</th><th class="num">rounds</th><th>Primers to use, in order</th></tr></thead><tbody>${
       CB.variants.map(v=>`<tr>
         <td><b>${xmlEsc(v.nome)}</b></td>
         <td class="num">${v.combo.length+(CB.fixed?CB.fixed.length:0)}</td>
         <td class="num">${v.ok?v.rounds.length:'—'}</td>
         <td>${v.ok
           ? v.rounds.map((r,i)=>`<span class="pill info" title="${xmlEsc(r.F.seq)}">${i+1}. ${xmlEsc(r.F.name)} + ${xmlEsc(r.R.name)}</span>`).join(' ')
-          : `<span class="pill bad">${xmlEsc(v.rounds[v.rounds.length-1].error||'non progettabile')}</span>`}</td></tr>`).join('')}</tbody></table>`;
+          : `<span class="pill bad">${xmlEsc(v.rounds[v.rounds.length-1].error||'cannot be designed')}</span>`}</td></tr>`).join('')}</tbody></table>`;
   $('#cbAddAll').onclick=()=>{
     for(const p of nuovi) ORDER.push({name:p.name, seq:p.seq, scale:'25 nmol', purif:'Standard desalting'});
-    DB.set('order',ORDER); renderOrder(); flash(`${nuovi.length} primer aggiunti alla lista d'ordine.`);
+    DB.set('order',ORDER); renderOrder(); flash(`${nuovi.length} primers added to the order list.`);
   };
   $('#cbXlsx').onclick=()=>{
-    const rows=[['— PRIMER —'],['Nome','Ruolo','Sequenza','nt','Tm braccio','Installa','N. varianti','Varianti','In laboratorio']];
+    const rows=[['— PRIMERS —'],['Name','Role','Sequence','nt','Arm Tm','Installs','No. of variants','Variants','In the lab']];
     for(const p of CB.primers){
-      const h=findInInventory(p.seq).find(x=>x.kind==='identico');
+      const h=findInInventory(p.seq).find(x=>x.kind==='identical');
       rows.push([p.name,p.role,p.seq,p.seq.length,
         p.tm&&!p.tm.tooMany?Math.round(p.tm.mean*10)/10:'',
-        p.gruppi.join(' / '), p.varianti.length, p.varianti.join('  '), h?h.p.name:'da ordinare']);
+        p.gruppi.join(' / '), p.varianti.length, p.varianti.join('  '), h?h.p.name:'to order']);
     }
-    rows.push([],['— VARIANTI —'],['Variante','N. mutazioni','N. round','Primer nell\'ordine']);
+    rows.push([],['— VARIANTS —'],['Variant','No. of mutations','No. of rounds','Primers in order']);
     for(const v of CB.variants){
       rows.push([v.nome, v.combo.length+(CB.fixed?CB.fixed.length:0), v.ok?v.rounds.length:'',
-        v.ok? v.rounds.map((r,i)=>`${i+1}) ${r.F.name}+${r.R.name}`).join('  ') : 'non progettabile']);
+        v.ok? v.rounds.map((r,i)=>`${i+1}) ${r.F.name}+${r.R.name}`).join('  ') : 'cannot be designed']);
     }
-    download(xlsxBlob('Combinatoria',rows),'combinatoria_mutanti.xlsx');
+    download(xlsxBlob('Combinations',rows),'mutant_combinations.xlsx');
   };
 }
 $('#cbScan').onclick=cbScan;
@@ -2036,38 +2040,38 @@ $('#cbGo').onclick=cbGenerate;
 
 function renderOrder(){
   const el=$('#orderBox');
-  if(!ORDER.length){el.innerHTML='<div class="hint">Vuota. Aggiungi primer dalle schede progettate qui sopra.</div>';return;}
-  el.innerHTML=`<table><thead><tr><th>Nome</th><th>Sequenza</th><th class="num">nt</th><th>Scala</th><th>Purificazione</th><th>Stato inventario</th><th></th></tr></thead><tbody>${
+  if(!ORDER.length){el.innerHTML='<div class="hint">Empty. Add primers from the cards designed above.</div>';return;}
+  el.innerHTML=`<table><thead><tr><th>Name</th><th>Sequence</th><th class="num">nt</th><th>Scale</th><th>Purification</th><th>Inventory status</th><th></th></tr></thead><tbody>${
     ORDER.map((o,i)=>{
       const h=findInInventory(o.seq);
       return `<tr><td><b>${xmlEsc(o.name)}</b></td><td class="mono" style="font-size:12px">${xmlEsc(o.seq)}</td>
       <td class="num">${o.seq.length}</td><td>${xmlEsc(o.scale)}</td><td>${xmlEsc(o.purif)}</td>
-      <td>${h.length?`<span class="pill warn">già presente (${xmlEsc(h[0].p.name)})</span>`:`<span class="pill info">nuovo</span>`}</td>
+      <td>${h.length?`<span class="pill warn">already there (${xmlEsc(h[0].p.name)})</span>`:`<span class="pill info">new</span>`}</td>
       <td><button class="btn sec sm" data-del="${i}">×</button></td></tr>`;
     }).join('')}</tbody></table>`;
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ORDER.splice(+b.dataset.del,1);DB.set('order',ORDER);renderOrder();});
 }
-$('#ordClear').onclick=()=>{if(confirm('Svuotare la lista?')){ORDER=[];DB.set('order',ORDER);renderOrder();}};
+$('#ordClear').onclick=()=>{if(confirm('Empty the list?')){ORDER=[];DB.set('order',ORDER);renderOrder();}};
 $('#ordCsv').onclick=()=>{
   const rows=[['Name','Sequence','Scale','Purification'],...ORDER.map(o=>[o.name,o.seq,o.scale,o.purif])];
-  download(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}),'ordine_primer.csv');
+  download(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}),'primer_order.csv');
 };
 $('#ordXlsx').onclick=()=>{
-  const rows=[['Primer name','Sequence','nt','Tm (°C)','%GC','Scala','Purificazione']];
+  const rows=[['Primer name','Sequence','nt','Tm (°C)','%GC','Scale','Purification']];
   for(const o of ORDER){ const t=nebTm(o.seq,tmOpts());
     rows.push([o.name,o.seq,o.seq.length, t&&!t.tooMany?Math.round(t.mean*10)/10:'', gcPct(o.seq), o.scale, o.purif]); }
-  download(xlsxBlob('Ordine',rows),'ordine_primer.xlsx');
+  download(xlsxBlob('Order',rows),'primer_order.xlsx');
 };
 $('#ordToInv').onclick=()=>{
   let n=0;
   for(const o of ORDER){
-    if(findInInventory(o.seq).some(h=>h.kind==='identico')) continue;
+    if(findInInventory(o.seq).some(h=>h.kind==='identical')) continue;
     const t=nebTm(o.seq,tmOpts());
     INV.push({id:'u'+Date.now()+'_'+(n++), name:o.name, seq:o.seq,
-      tm:t&&!t.tooMany?Math.round(t.mean*10)/10:null, note:'', origin:'ordinato da PrimerLab',
-      status:'ordinato', loc:'', added:new Date().toISOString().slice(0,10)});
+      tm:t&&!t.tooMany?Math.round(t.mean*10)/10:null, note:'', origin:'ordered from PrimerLab',
+      status:'ordered', loc:'', added:new Date().toISOString().slice(0,10)});
   }
-  invSave(); renderInv(); flash(`${n} primer aggiunti all'inventario come "ordinato".`);
+  invSave(); renderInv(); flash(`${n} primers added to the inventory as "ordered".`);
 };
 
 /* =========================================================================
@@ -2078,7 +2082,7 @@ function renderInv(){
   const dir=$('#invDir').value, st=$('#invSt').value;
   let rows=INV.filter(p=>{
     if(dir && dirOf(p)!==dir) return false;
-    if(st && (p.status||'disponibile')!==st) return false;
+    if(st && (p.status||'available')!==st) return false;
     if(!q) return true;
     // una query di soli numeri = posizione del residuo, confronto esatto (così "20" non pesca V208x)
     if(/^\d+$/.test(q)) return posOf(p)===+q;
@@ -2089,8 +2093,8 @@ function renderInv(){
     return false;
   });
   $('#invCount').textContent = INV.length
-    ? `${rows.length} di ${INV.length} primer`
-    : 'Inventario vuoto. Collega qui sotto l\u2019Excel condiviso del gruppo per vederlo.';
+    ? `${rows.length} of ${INV.length} primers`
+    : 'Inventory empty. Connect the group\u2019s shared Excel file below to see it.';
   const tb=$('#invTable tbody'); tb.innerHTML='';
   for(const p of rows){
     const t=p.tm ?? (()=>{const x=nebTm(p.seq,tmOpts());return x&&!x.tooMany?Math.round(x.mean*10)/10:null;})();
@@ -2100,58 +2104,73 @@ function renderInv(){
       <td class="num">${(p.seq||'').length}</td>
       <td class="num">${t??'—'}</td>
       <td class="num">${gcPct(p.seq||'')}</td>
-      <td><select data-st="${p.id}">${['disponibile','ordinato','esaurito'].map(s=>`<option ${((p.status||'disponibile')===s)?'selected':''}>${s}</option>`).join('')}</select></td>
+      <td><select data-st="${p.id}">${['available','ordered','out of stock'].map(s=>`<option ${((p.status||'available')===s)?'selected':''}>${s}</option>`).join('')}</select></td>
       <td><input type="text" data-loc="${p.id}" value="${xmlEsc(p.loc||'')}" placeholder="box / pos" style="width:110px"></td>
       <td class="hint">${xmlEsc(p.origin||'')}</td>
       <td class="hint">${xmlEsc(p.note||'')}</td>
-      <td class="sticky-actions"><button class="btn sec sm" data-cp="${xmlEsc(p.seq)}">copia</button><button class="btn sec sm" data-rm="${p.id}">×</button></td>`;
+      <td class="sticky-actions"><button class="btn sec sm" data-cp="${xmlEsc(p.seq)}">copy</button><button class="btn sec sm" data-rm="${p.id}">×</button></td>`;
     tb.appendChild(tr);
   }
   tb.querySelectorAll('[data-st]').forEach(s=>s.onchange=()=>{const p=INV.find(x=>x.id===s.dataset.st);p.status=s.value;p.upd=nowStamp();invSave();});
   tb.querySelectorAll('[data-loc]').forEach(s=>s.onchange=()=>{const p=INV.find(x=>x.id===s.dataset.loc);p.loc=s.value;p.upd=nowStamp();invSave();});
-  tb.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.cp);flash('Copiato.');});
+  tb.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.cp);flash('Copied.');});
   tb.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
-    if(!confirm('Eliminare questo primer?'))return;
+    if(!confirm('Delete this primer?'))return;
     INV=INV.filter(x=>x.id!==b.dataset.rm); invSave(); renderInv();
   });
 }
 ['#invQ','#invDir','#invSt'].forEach(s=>$(s).addEventListener('input',renderInv));
 if(!SEED_PRIMERS.length){ const b=$('#invSeed'); if(b&&b.parentElement) b.parentElement.style.display='none'; }
 $('#invAdd').onclick=()=>{
-  const name=prompt('Nome del primer:'); if(!name)return;
-  const seq=(prompt('Sequenza 5′→3′:')||'').toUpperCase().replace(/[^ACGTRYSWKMBDHVN]/g,'');
+  const name=prompt('Primer name:'); if(!name)return;
+  const seq=(prompt('Sequence 5′→3′:')||'').toUpperCase().replace(/[^ACGTRYSWKMBDHVN]/g,'');
   if(!seq)return;
-  INV.unshift({id:'u'+Date.now(),name,seq,tm:null,note:'',origin:'inserito a mano',status:'disponibile',loc:'',
+  INV.unshift({id:'u'+Date.now(),name,seq,tm:null,note:'',origin:'added by hand',status:'available',loc:'',
     added:new Date().toISOString().slice(0,10), upd:nowStamp()});
   invSave(); renderInv();
 };
-$('#invSeed').onclick=()=>{ if(!confirm('Sostituire l\'inventario con i 163 primer dei file Excel di partenza? Le modifiche fatte andranno perse.'))return;
-  seedInventory(true); renderInv(); flash('Inventario ripristinato.'); };
+$('#invSeed').onclick=()=>{ if(!confirm('Replace the inventory with the 163 primers from the starting Excel files? Any changes you made will be lost.'))return;
+  seedInventory(true); renderInv(); flash('Inventory restored.'); };
 $('#invExport').onclick=()=>{
-  const rows=[['Primer name','Sequence','nt','Tm (°C)','%GC','Stato','Posizione','Origine','Note']];
+  const rows=[['Name','Sequence','nt','Tm (°C)','%GC','Status','Location','Source','Notes']];
   for(const p of INV){
     const t=p.tm ?? (()=>{const x=nebTm(p.seq,tmOpts());return x&&!x.tooMany?Math.round(x.mean*10)/10:'';})();
-    rows.push([p.name,p.seq,(p.seq||'').length,t||'',gcPct(p.seq||''),p.status||'disponibile',p.loc||'',p.origin||'',p.note||'']);
+    rows.push([p.name,p.seq,(p.seq||'').length,t||'',gcPct(p.seq||''),p.status||'available',p.loc||'',p.origin||'',p.note||'']);
   }
-  download(xlsxBlob('Inventario',rows),'inventario_primer.xlsx');
+  download(xlsxBlob('Inventory',rows),'primer_inventory.xlsx');
 };
 /* ---- Import inventario da Excel/CSV: colonne riconosciute da sole + anteprima ---- */
 const DNA_RE=/^[ACGTRYSWKMBDHVN]{8,}$/;
 function escH(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function cleanSeq(v){return String(v==null?'':v).toUpperCase().replace(/[\s\-_]/g,'');}
 
-/** Cerca una riga di intestazione e ne ricava le colonne di nome, sequenza e Tm. */
+/** Colonne riconosciute in un'intestazione, in italiano o in inglese. */
+const COLPAT=[
+  ['seq',    /^(sequence|sequenza|seq|oligo)\b/],
+  ['name',   /\b(name|nome)\b/],
+  ['tm',     /^tm\b|melting/],
+  ['status', /^(status|stato)\b/],
+  ['loc',    /^(location|position|posizione|box|freezer)\b/],
+  ['origin', /^(source|origin|origine|file)\b/],
+  ['note',   /^(notes?|nota|commenti?|comments?)\b/],
+  ['added',  /^(added|aggiunto)\b/],
+  ['upd',    /^(updated|aggiornato)\b/],
+  ['skip',   /^(nt|bp|length|lunghezza|gc|scale|scala|purification|purificazione)\b|%\s*gc|gc\s*%/]
+];
+/** Cerca una riga di intestazione e ne ricava la mappa delle colonne. */
 function detectHeader(rows){
   for(let i=0;i<Math.min(rows.length,15);i++){
-    const r=rows[i]; let ni=-1,si=-1,ti=-1;
+    const r=rows[i], col={}, skip=new Set();
     for(let c=0;c<r.length;c++){
-      const t=String(r[c]==null?'':r[c]).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      const t=String(r[c]==null?'':r[c]).toLowerCase().replace(/[^a-z0-9%]+/g,' ').trim();
       if(!t) continue;
-      if(si<0 && /^(sequence|sequenza|seq|oligo)\b/.test(t)) {si=c;continue;}
-      if(ni<0 && /\b(name|nome)\b/.test(t)) {ni=c;continue;}
-      if(ti<0 && /^tm\b|melting/.test(t)) {ti=c;continue;}
+      for(const [k,re] of COLPAT){
+        if(!re.test(t)) continue;
+        if(k==='skip') skip.add(c); else if(col[k]===undefined) col[k]=c;
+        break;
+      }
     }
-    if(si>=0 && ni>=0) return {ni,si,ti,row:i};
+    if(col.seq!==undefined && col.name!==undefined) return {row:i, col, skip};
   }
   return null;
 }
@@ -2169,48 +2188,60 @@ function nameScore(t){
   return s;
 }
 
-/** Ricava nome, sequenza, Tm e note da una riga, con o senza intestazione. */
+/** Ricava tutti i campi da una riga, con o senza intestazione. */
 function parseInvRow(row, hdr){
+  const col=hdr?hdr.col:null;
+  const txt=i=>(i===undefined||i<0||i>=row.length)?'':String(row[i]==null?'':row[i]).trim();
+  const num=v=>{const x=parseFloat(String(v).replace(',','.')); return isNaN(x)?null:x;};
+
   let ci=-1, seq='';
-  if(hdr && hdr.si<row.length){ const s=cleanSeq(row[hdr.si]); if(DNA_RE.test(s)){ci=hdr.si;seq=s;} }
-  if(ci<0) for(let i=0;i<row.length;i++){const s=cleanSeq(row[i]); if(DNA_RE.test(s)){ci=i;seq=s;break;}}
+  if(col && col.seq!==undefined){ const q=cleanSeq(row[col.seq]); if(DNA_RE.test(q)){ci=col.seq;seq=q;} }
+  if(ci<0) for(let i=0;i<row.length;i++){const q=cleanSeq(row[i]); if(DNA_RE.test(q)){ci=i;seq=q;break;}}
   if(ci<0) return null;
 
   let name='', ni=-1;
-  if(hdr && hdr.ni!==ci && hdr.ni<row.length){
-    const t=String(row[hdr.ni]==null?'':row[hdr.ni]).trim();
-    if(t && !DNA_RE.test(cleanSeq(t))){name=t;ni=hdr.ni;}
+  if(col && col.name!==undefined && col.name!==ci){
+    const q=txt(col.name);
+    if(q && !DNA_RE.test(cleanSeq(q))){name=q;ni=col.name;}
   }
   if(!name){
     let best=-99;
     for(let i=0;i<row.length;i++){
       if(i===ci) continue;
-      const t=String(row[i]==null?'':row[i]).trim();
-      if(!t || DNA_RE.test(cleanSeq(t)) || /^[\d.,%\s]+$/.test(t)) continue;
-      const sc=nameScore(t);
-      if(sc>best){best=sc;name=t;ni=i;}
+      const q=txt(i);
+      if(!q || DNA_RE.test(cleanSeq(q)) || /^[\d.,%\s]+$/.test(q)) continue;
+      const sc=nameScore(q);
+      if(sc>best){best=sc;name=q;ni=i;}
     }
   }
   if(!name || /^primer\s*name$/i.test(name) || /^(nome|name|sequence|sequenza|seq|oligo)$/i.test(name)) return null;
 
   let tm=null;
-  if(hdr && hdr.ti>=0 && hdr.ti<row.length){
-    const n=parseFloat(String(row[hdr.ti]).replace(',','.'));
-    if(!isNaN(n) && n>20 && n<100) tm=n;
-  }
+  if(col && col.tm!==undefined){ const x=num(txt(col.tm)); if(x!==null && x>20 && x<100) tm=x; }
+
+  // colonne già interpretate: non devono finire fra le note
+  const usate=new Set([ci,ni]);
+  if(col) for(const k in col) usate.add(col[k]);
+  if(hdr && hdr.skip) for(const c of hdr.skip) usate.add(c);
+
   const notes=[];
+  if(col && col.note!==undefined && txt(col.note)) notes.push(txt(col.note));
   for(let i=0;i<row.length;i++){
-    if(i===ci || i===ni || (hdr && hdr.ti>=0 && i===hdr.ti && tm!==null)) continue;
-    const t=String(row[i]==null?'':row[i]).trim();
-    if(!t) continue;
-    const n=parseFloat(t.replace(',','.'));
-    if(/^[\d.,]+%?$/.test(t) && !isNaN(n)){
-      if(tm===null && n>40 && n<80 && !/%/.test(t)){tm=n;continue;}
-      notes.push('GC '+Math.round(n<=1?n*100:n)+'%'); continue;
+    if(usate.has(i)) continue;
+    const q=txt(i); if(!q) continue;
+    const x=num(q);
+    if(/^[\d.,]+%?$/.test(q) && x!==null){
+      if(tm===null && x>40 && x<80 && !/%/.test(q)){tm=x;continue;}
+      notes.push('GC '+Math.round(x<=1?x*100:x)+'%'); continue;
     }
-    notes.push(t);
+    notes.push(q);
   }
-  return {name, seq, tm, note:notes.join('; ')};
+  return {name, seq, tm, note:notes.join('; '),
+    status: col&&col.status!==undefined ? normStatus(txt(col.status)) : '',
+    loc:    col&&col.loc!==undefined    ? txt(col.loc)    : '',
+    srcCol: col&&col.origin!==undefined ? txt(col.origin) : '',
+    added:  col&&col.added!==undefined  ? txt(col.added)  : '',
+    upd:    col&&col.upd!==undefined    ? txt(col.upd)    : ''};
 }
 
 async function invReadFiles(list){
@@ -2228,10 +2259,10 @@ async function invReadFiles(list){
         sh.rows.forEach((row,ri)=>{
           if(hdr && ri<=hdr.row) return;
           const p=parseInvRow(row,hdr); if(!p) return;
-          p.origin=f.name+(sh.name?' · '+sh.name:''); trovati.push(p); n++;
+          p.origin=p.srcCol || (f.name+(sh.name?' · '+sh.name:'')); trovati.push(p); n++;
         });
       }
-      if(!n) problemi.push(f.name+': nessuna sequenza di DNA riconosciuta');
+      if(!n) problemi.push(f.name+': no DNA sequence recognised');
     }catch(err){ problemi.push(f.name+': '+err.message); }
   }
   return {trovati, problemi};
@@ -2245,8 +2276,8 @@ function invClassify(trovati){
     if(INV.some(x=>x.name===p.name && cleanSeq(x.seq)===p.seq)){gia.push(p);continue;}
     const ss=INV.find(x=>cleanSeq(x.seq)===p.seq);
     const sn=INV.find(x=>x.name===p.name);
-    if(ss){p.conflitto='già in inventario come '+ss.name; seqDoppia.push(p);}
-    else if(sn){p.conflitto='nome già usato, sequenza diversa'; nomeDoppio.push(p);}
+    if(ss){p.conflitto='already in the inventory as '+ss.name; seqDoppia.push(p);}
+    else if(sn){p.conflitto='name already used, different sequence'; nomeDoppio.push(p);}
     else nuovi.push(p);
   }
   return {nuovi, gia, seqDoppia, nomeDoppio};
@@ -2256,16 +2287,17 @@ function invApply(lista){
   INV_UNDO=JSON.parse(JSON.stringify(INV));
   const oggi=new Date().toISOString().slice(0,10);
   lista.forEach((p,i)=>INV.push({id:'i'+Date.now()+'_'+i, name:p.name, seq:p.seq, tm:p.tm,
-    note:p.note||'', origin:p.origin, status:'disponibile', loc:'', added:oggi, upd:nowStamp()}));
+    note:p.note||'', origin:p.origin, status:p.status||'available', loc:p.loc||'',
+    added:p.added||oggi, upd:p.upd||nowStamp()}));
   invSave(); renderInv();
   $('#invUndo').style.display=lista.length?'':'none';
-  flash(lista.length+' primer aggiunti all\u2019inventario.');
+  flash(lista.length+' primers added to the inventory.');
 }
 
 function invPreview(res, problemi){
   const {nuovi, gia, seqDoppia, nomeDoppio}=res;
   if(!nuovi.length && !seqDoppia.length && !nomeDoppio.length){
-    flash(problemi.length? problemi[0] : (gia.length+' primer erano gi\u00e0 tutti in inventario.'));
+    flash(problemi.length? problemi[0] : (gia.length+' primers were all already in the inventory.'));
     return;
   }
   const tab=(arr,titolo,id,acceso)=>arr.length?
@@ -2289,16 +2321,16 @@ function invPreview(res, problemi){
     'justify-content:center;z-index:9999;padding:24px';
   ov.innerHTML=`<div style="background:var(--sfondo,#fff);color:inherit;border-radius:10px;padding:22px;
       max-width:900px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)">
-      <h3 style="margin:0 0 6px">Anteprima import</h3>
-      <div class="hint">Controlla cosa sta per entrare in inventario, poi conferma.
-        ${gia.length?`${gia.length===1?'Una riga era gi\u00e0 presente identica ed \u00e8 esclusa':gia.length+' righe erano gi\u00e0 presenti identiche e sono escluse'}.`:''}</div>
+      <h3 style="margin:0 0 6px">Import preview</h3>
+      <div class="hint">Check what is about to enter the inventory, then confirm.
+        ${gia.length?`${gia.length===1?'One row was already there, identical, and is left out':gia.length+' rows were already there, identical, and are left out'}.`:''}</div>
       ${problemi.length?`<div class="pill warn" style="margin-top:10px">${problemi.map(escH).join(' — ')}</div>`:''}
-      ${tab(nuovi,'Primer nuovi','ipNuovi',true)}
-      ${tab(seqDoppia,'Sequenze gi\u00e0 presenti con un altro nome','ipSeq',false)}
-      ${tab(nomeDoppio,'Nomi gi\u00e0 usati con una sequenza diversa','ipNome',false)}
+      ${tab(nuovi,'New primers','ipNuovi',true)}
+      ${tab(seqDoppia,'Sequences already there under another name','ipSeq',false)}
+      ${tab(nomeDoppio,'Names already used with a different sequence','ipNome',false)}
       <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
-        <button class="btn sec" id="ipNo">Annulla</button>
-        <button class="btn" id="ipSi">Aggiungi</button>
+        <button class="btn sec" id="ipNo">Cancel</button>
+        <button class="btn" id="ipSi">Add</button>
       </div></div>`;
   document.body.appendChild(ov);
   const chiudi=()=>ov.remove();
@@ -2307,7 +2339,7 @@ function invPreview(res, problemi){
     if(nuovi.length && ov.querySelector('#ipNuovi').checked) n+=nuovi.length;
     if(seqDoppia.length && ov.querySelector('#ipSeq').checked) n+=seqDoppia.length;
     if(nomeDoppio.length && ov.querySelector('#ipNome').checked) n+=nomeDoppio.length;
-    ov.querySelector('#ipSi').textContent = n? 'Aggiungi '+n+' primer' : 'Non aggiungere niente';
+    ov.querySelector('#ipSi').textContent = n? 'Add '+n+' primers' : 'Add nothing';
     return n;
   };
   ov.querySelectorAll('input[type=checkbox]').forEach(c=>c.addEventListener('change',conta));
@@ -2325,7 +2357,7 @@ function invPreview(res, problemi){
 
 async function invImportFiles(list){
   if(!list || !list.length) return;
-  flash('Lettura di '+list.length+' file\u2026');
+  flash('Reading '+list.length+' file(s)\u2026');
   const {trovati, problemi}=await invReadFiles(list);
   invPreview(invClassify(trovati), problemi);
 }
@@ -2335,7 +2367,7 @@ $('#invFile').onchange=async e=>{ await invImportFiles([...e.target.files]); e.t
 $('#invUndo').onclick=()=>{
   if(!INV_UNDO) return;
   INV=INV_UNDO; INV_UNDO=null; invSave(); renderInv();
-  $('#invUndo').style.display='none'; flash('Import annullato.');
+  $('#invUndo').style.display='none'; flash('Import undone.');
 };
 
 /* trascinamento dei file sulla scheda Inventario */
@@ -2348,7 +2380,7 @@ $('#invUndo').onclick=()=>{
   zona.addEventListener('drop',async e=>{
     off(e);
     const fs=[...(e.dataTransfer?e.dataTransfer.files:[])].filter(f=>/\.(xlsx|csv)$/i.test(f.name));
-    if(!fs.length){flash('Trascina file .xlsx o .csv.');return;}
+    if(!fs.length){flash('Drop .xlsx or .csv files.');return;}
     await invImportFiles(fs);
   });
 })();
@@ -2379,40 +2411,19 @@ async function idbDel(k){ const d=await idb(); return new Promise((ok,no)=>{
 const keyOf=p=>(p.name||'').trim().toUpperCase()+'|'+cleanSeq(p.seq);
 const nowStamp=()=>new Date().toISOString().slice(0,19).replace('T',' ');
 
-/* --- il foglio condiviso: colonne fisse, ma si legge anche se qualcuno le sposta --- */
-const SHCOLS=['nome','sequenza','tm','stato','posizione','origine','note','aggiunto','aggiornato'];
+/* --- il foglio condiviso: stesse colonne dell'import, riconosciute in due lingue --- */
 function sharedRead(rows){
-  const out=[]; let map=null, start=0;
-  for(let i=0;i<Math.min(rows.length,10);i++){
-    const low=rows[i].map(c=>String(c==null?'':c).toLowerCase().trim());
-    if(low.includes('nome') && (low.includes('sequenza')||low.includes('sequence'))){
-      map={}; low.forEach((t,c)=>{ if(t==='sequence')t='sequenza'; if(SHCOLS.includes(t)&&map[t]===undefined)map[t]=c; });
-      start=i+1; break;
-    }
-  }
-  const hdr = map? null : detectHeader(rows);
-  const txt=(r,c)=>c===undefined?'':String(r[c]==null?'':r[c]).trim();
-  const num=v=>{ const n=parseFloat(String(v).replace(',','.')); return isNaN(n)?null:n; };
-  for(let i=(map?start:0);i<rows.length;i++){
-    const r=rows[i];
-    if(map){
-      const name=txt(r,map.nome), seq=cleanSeq(r[map.sequenza]);
-      if(!name || !DNA_RE.test(seq)) continue;
-      out.push({name, seq, tm:num(txt(r,map.tm)), status:txt(r,map.stato)||'disponibile',
-        loc:txt(r,map.posizione), origin:txt(r,map.origine), note:txt(r,map.note),
-        added:txt(r,map.aggiunto), upd:txt(r,map.aggiornato)});
-    } else {
-      if(hdr && i<=hdr.row) continue;
-      const p=parseInvRow(r,hdr); if(!p) continue;
-      out.push({name:p.name, seq:p.seq, tm:p.tm, status:'disponibile', loc:'',
-        origin:p.origin||'', note:p.note||'', added:'', upd:''});
-    }
+  const hdr=detectHeader(rows), out=[];
+  for(let i=hdr?hdr.row+1:0;i<rows.length;i++){
+    const p=parseInvRow(rows[i],hdr); if(!p) continue;
+    out.push({name:p.name, seq:p.seq, tm:p.tm, status:p.status||'available',
+      loc:p.loc||'', origin:p.srcCol||'', note:p.note||'', added:p.added||'', upd:p.upd||''});
   }
   return out;
 }
 function sharedRows(list){
-  const rows=[['Nome','Sequenza','Tm','Stato','Posizione','Origine','Note','Aggiunto','Aggiornato']];
-  for(const p of list) rows.push([p.name, p.seq, (p.tm==null?'':p.tm), p.status||'disponibile',
+  const rows=[['Name','Sequence','Tm','Status','Location','Source','Notes','Added','Updated']];
+  for(const p of list) rows.push([p.name, p.seq, (p.tm==null?'':p.tm), p.status||'available',
     p.loc||'', p.origin||'', p.note||'', p.added||'', p.upd||'']);
   return rows;
 }
@@ -2424,15 +2435,15 @@ async function syncRun(interattivo){
   try{
     let perm=await SH.queryPermission({mode:'readwrite'});
     if(perm!=='granted'){
-      if(!interattivo){ syncMsg('Serve di nuovo il permesso sul file: premi «Sincronizza adesso».'); return; }
+      if(!interattivo){ syncMsg('The file permission is needed again: press \u201cSync now\u201d.'); return; }
       perm=await SH.requestPermission({mode:'readwrite'});
-      if(perm!=='granted'){ syncMsg('Permesso negato: l\u2019inventario resta solo su questo computer.'); return; }
+      if(perm!=='granted'){ syncMsg('Permission denied: the inventory stays on this computer only.'); return; }
     }
     const file=await SH.getFile();
     let remoti=[];
     if(file.size>0){
       try{ const sheets=await readXlsx(file); if(sheets[0]) remoti=sharedRead(sheets[0].rows); }
-      catch(err){ syncMsg('Non riesco a leggere il file condiviso: '+err.message); return; }
+      catch(err){ syncMsg('Cannot read the shared file: '+err.message); return; }
     }
 
     const prima=new Set(SYNC.lastKeys||[]);
@@ -2481,7 +2492,7 @@ async function syncRun(interattivo){
 
     if(inviati||tolti||uniti||cancellati||modificati||file.size===0){
       const w=await SH.createWritable();
-      await w.write(xlsxBlob('Inventario', sharedRows(finale)));
+      await w.write(xlsxBlob('Inventory', sharedRows(finale)));
       await w.close();
     }
     INV=locali; DB.set('inventory',INV); renderInv();
@@ -2490,16 +2501,16 @@ async function syncRun(interattivo){
     syncSave();
 
     const parti=[];
-    if(arrivati)   parti.push(arrivati+' arrivati');
-    if(aggiornati) parti.push(aggiornati+' aggiornati');
-    if(tolti)      parti.push(tolti+' tolti');
-    if(uniti)      parti.push(uniti+' doppioni uniti');
-    if(cancellati) parti.push(cancellati+' cancellati nel file');
-    if(modificati) parti.push(modificati+' modifiche inviate');
+    if(arrivati)   parti.push(arrivati+' came in');
+    if(aggiornati) parti.push(aggiornati+' updated');
+    if(tolti)      parti.push(tolti+' removed here');
+    if(uniti)      parti.push(uniti+' duplicates merged');
+    if(cancellati) parti.push(cancellati+' deleted from the file');
+    if(modificati) parti.push(modificati+' edits sent');
     if(inviati)    parti.push(inviati+' inviati');
-    const ora=new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
-    syncMsg(SYNC.fileName+' \u00b7 '+(parti.length?parti.join(', '):'tutto allineato')+' \u00b7 '+ora);
-  }catch(err){ syncMsg('Errore di sincronizzazione: '+err.message); }
+    const ora=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    syncMsg(SYNC.fileName+' \u00b7 '+(parti.length?parti.join(', '):'all in sync')+' \u00b7 '+ora);
+  }catch(err){ syncMsg('Sync error: '+err.message); }
   finally{ syncBusy=false; }
 }
 function syncSoon(){ if(!SH||syncBusy) return; clearTimeout(syncTimer); syncTimer=setTimeout(()=>syncRun(false),2500); }
@@ -2520,7 +2531,7 @@ function syncUI(collegato){
   $('#syncNow').style.display  = collegato?'':'none';
   $('#syncOff').style.display  = collegato?'':'none';
 }
-const XLSX_TYPE=[{description:'Cartella di Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}];
+const XLSX_TYPE=[{description:'Excel workbook',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}];
 
 if(FS_OK){
   $('#syncPick').onclick=async()=>{
@@ -2533,20 +2544,20 @@ if(FS_OK){
   };
   $('#syncNew').onclick=async()=>{
     try{
-      const h=await window.showSaveFilePicker({suggestedName:'Inventario primer.xlsx',types:XLSX_TYPE});
+      const h=await window.showSaveFilePicker({suggestedName:'Primer_Inventory.xlsx',types:XLSX_TYPE});
       const w=await h.createWritable();
-      await w.write(xlsxBlob('Inventario', sharedRows(INV)));
+      await w.write(xlsxBlob('Inventory', sharedRows(INV)));
       await w.close();
       SH=h; await idbPut('shared',h);
       SYNC.fileName=h.name; SYNC.lastKeys=INV.map(keyOf);
       SYNC.lastMod=(await h.getFile()).lastModified; syncSave();
       syncUI(true);
-      syncMsg(h.name+' \u00b7 creato con '+INV.length+' primer. Mettilo in una cartella di OneDrive e condividila.');
+      syncMsg(h.name+' \u00b7 created with '+INV.length+' primers. Put it in a OneDrive folder and share that folder.');
     }catch(e){}
   };
   $('#syncNow').onclick=()=>syncRun(true);
   $('#syncOff').onclick=async()=>{
-    if(!confirm('Scollegare il file condiviso? L\u2019inventario resta su questo computer, ma non viene piu\u0300 aggiornato.')) return;
+    if(!confirm('Disconnect the shared file? The inventory stays on this computer but stops being updated.')) return;
     SH=null; await idbDel('shared');
     SYNC.fileName=''; SYNC.lastKeys=[]; SYNC.lastMod=0; syncSave();
     syncUI(false); syncMsg('');
@@ -2558,7 +2569,7 @@ if(FS_OK){
       if(!h) return;
       SH=h; syncUI(true);
       if((await h.queryPermission({mode:'readwrite'}))==='granted') await syncRun(false);
-      else syncMsg(SYNC.fileName+' \u00b7 premi «Sincronizza adesso» per dare di nuovo il permesso al file.');
+      else syncMsg(SYNC.fileName+' \u00b7 press \u201cSync now\u201d to grant permission to the file again.');
     }catch(e){}
   })();
   setInterval(syncPoll,15000);
@@ -2566,9 +2577,9 @@ if(FS_OK){
 }else{
   const r=$('#syncRow');
   const perche = (location.protocol==='file:')
-    ? 'L\u2019app \u00e8 stata aperta con un doppio clic sul file: cos\u00ec il browser non le lascia toccare l\u2019Excel condiviso. Va pubblicata a un indirizzo https \u2014 le istruzioni sono nel file "Condivisione.md" accanto a PrimerLab.html.'
-    : 'Questa funzione per ora c\u2019\u00e8 solo in Chrome e in Edge: Firefox e Safari non la hanno. Tutto il resto dell\u2019app funziona lo stesso.';
-  if(r) r.innerHTML='<b style="font-size:13px">Inventario condiviso</b> <span class="hint">'+perche+'</span>';
+    ? 'This page was opened by double-clicking the file, so the browser will not let it touch the shared Excel file. It has to be served from an https address.'
+    : 'This feature only exists in Chrome and Edge for now: Firefox and Safari do not have it. Everything else in the app works the same.';
+  if(r) r.innerHTML='<b style="font-size:13px">Shared inventory</b> <span class="hint">'+perche+'</span>';
 }
 
 
@@ -2595,8 +2606,8 @@ function calcTmUI(){
     $('#tmOta').textContent=Math.round(ta)+'°C';
     const d=Math.abs(t1.mean-t2.mean);
     $('#tmDta').innerHTML = d>5? `<span class="pill warn">ΔTm ${d.toFixed(1)} °C &gt; 5</span>` :
-      (p.group.startsWith('Q5')&&ta<55? `<span class="pill warn">sotto i 55 °C consigliati per Q5</span>` : `ΔTm ${d.toFixed(1)} °C`);
-  } else { $('#tmOta').textContent='—'; $('#tmDta').textContent='serve anche il secondo primer'; }
+      (p.group.startsWith('Q5')&&ta<55? `<span class="pill warn">below the 55 °C recommended for Q5</span>` : `ΔTm ${d.toFixed(1)} °C`);
+  } else { $('#tmOta').textContent='—'; $('#tmDta').textContent='the second primer is needed too'; }
 }
 ['#tmP1','#tmP2','#tmCt','#tmProd'].forEach(s=>$(s).addEventListener('input',calcTmUI));
 $('#tmProd').addEventListener('change',()=>{const p=NEB_PRODUCTS.find(x=>x.id===$('#tmProd').value);if(p)$('#tmCt').value=p.ct;calcTmUI();});
@@ -2606,20 +2617,20 @@ $('#tmProd').addEventListener('change',()=>{const p=NEB_PRODUCTS.find(x=>x.id===
    ========================================================================= */
 const RECIPES={
   frag:{title:'Fragment PCR — 50 µL',per:[['Primer F (10 µM)',2.5,true],['Primer R (10 µM)',2.5,true],
-    ['DNA stampo (5 ng/µL)',1,false],['Tampone Q5 5×',10,false],['dNTP 10 mM',2,false],['Acqua NFW',31.5,false],
-    ['Q5 polimerasi (per ultima)',0.5,false]]},
-  asm:{title:'Assembly PCR — 30 µL',per:[['Frammento 1',1,true],['Frammento 2',1,true],
-    ['Tampone Q5 5×',6,false],['dNTP 10 mM',1,false],['Acqua NFW',20.5,false],['Q5 polimerasi (per ultima)',0.5,false]]},
-  amp:{title:'Amplification PCR — aggiunta da 20 µL',per:[['Primer flanking F (10 µM)',2.5,false],
-    ['Primer flanking R (10 µM)',2.5,false],['dNTP 10 mM',1,false],['Tampone Q5 5×',4,false],
-    ['Acqua NFW',9.5,false],['Q5 polimerasi (per ultima)',0.5,false]]}
+    ['Template DNA (5 ng/µL)',1,false],['Q5 buffer 5×',10,false],['dNTP 10 mM',2,false],['NF water',31.5,false],
+    ['Q5 polymerase (add last)',0.5,false]]},
+  asm:{title:'Assembly PCR — 30 µL',per:[['Fragment 1',1,true],['Fragment 2',1,true],
+    ['Q5 buffer 5×',6,false],['dNTP 10 mM',1,false],['NF water',20.5,false],['Q5 polymerase (add last)',0.5,false]]},
+  amp:{title:'Amplification PCR — 20 µL addition',per:[['Flanking primer F (10 µM)',2.5,false],
+    ['Flanking primer R (10 µM)',2.5,false],['dNTP 10 mM',1,false],['Q5 buffer 5×',4,false],
+    ['NF water',9.5,false],['Q5 polymerase (add last)',0.5,false]]}
 };
 const PROGRAMS=[
-  {n:'FRAGMENT',s:['98 °C — 1 min','98 °C — 10 s','60 °C — 30 s','72 °C — 30 s','ripeti i passi 2–4 per altri 29 cicli','72 °C — 2 min','12 °C — ∞']},
-  {n:'ASSEMBLY',s:['98 °C — 1 min','98 °C — 10 s','50→65 °C — 30 s (+1 °C per ciclo)','72 °C — 30 s','ripeti i passi 2–4 per altri 14 cicli','72 °C — 2 min','12 °C — ∞']},
-  {n:'AMPLIFY',s:['98 °C — 1 min','98 °C — 10 s','60 °C — 30 s','72 °C — 30 s','ripeti i passi 2–4 per altri 14 cicli','72 °C — 2 min','12 °C — ∞']},
-  {n:'DIGEST',s:['37 °C — 1–2 h (inserto)']},
-  {n:'VEC_DIG',s:['37 °C — 4 h (vettore)']},
+  {n:'FRAGMENT',s:['98 °C — 1 min','98 °C — 10 s','60 °C — 30 s','72 °C — 30 s','repeat steps 2–4 for another 29 cycles','72 °C — 2 min','12 °C — ∞']},
+  {n:'ASSEMBLY',s:['98 °C — 1 min','98 °C — 10 s','50→65 °C — 30 s (+1 °C per cycle)','72 °C — 30 s','repeat steps 2–4 for another 14 cycles','72 °C — 2 min','12 °C — ∞']},
+  {n:'AMPLIFY',s:['98 °C — 1 min','98 °C — 10 s','60 °C — 30 s','72 °C — 30 s','repeat steps 2–4 for another 14 cycles','72 °C — 2 min','12 °C — ∞']},
+  {n:'DIGEST',s:['37 °C — 1–2 h (insert)']},
+  {n:'VEC_DIG',s:['37 °C — 4 h (vector)']},
 ];
 function renderPcr(){
   const n=+$('#pcrN').value||1, x=1+(+$('#pcrX').value||0)/100;
@@ -2629,18 +2640,18 @@ function renderPcr(){
     tot+=v;
     const mm = indiv? null : v*n*x;
     if(mm) mmTot+=mm;
-    return `<tr><td>${k}</td><td class="num">${v}</td><td class="num">${indiv?'<span class="hint">a parte</span>':mm.toFixed(1)}</td></tr>`;
+    return `<tr><td>${k}</td><td class="num">${v}</td><td class="num">${indiv?'<span class="hint">separately</span>':mm.toFixed(1)}</td></tr>`;
   }).join('');
-  $('#pcrOut').innerHTML=`<b>${rec.title}</b> — ${n} reazioni, eccesso ${Math.round((x-1)*1000)/10}%
-  <table style="margin-top:8px"><thead><tr><th>Componente</th><th class="num">µL / reazione</th><th class="num">µL in master mix</th></tr></thead>
-  <tbody>${rows}<tr><td><b>Totale</b></td><td class="num"><b>${tot.toFixed(1)}</b></td><td class="num"><b>${mmTot.toFixed(1)}</b></td></tr></tbody></table>
-  <div class="hint" style="margin-top:6px">Aggiungi ${(mmTot/n/x).toFixed(1)} µL di master mix per provetta, poi i componenti segnati "a parte".</div>`;
+  $('#pcrOut').innerHTML=`<b>${rec.title}</b> — ${n} reactions, ${Math.round((x-1)*1000)/10}% excess
+  <table style="margin-top:8px"><thead><tr><th>Component</th><th class="num"><span class="unit">µL</span> / reaction</th><th class="num"><span class="unit">µL</span> in master mix</th></tr></thead>
+  <tbody>${rows}<tr><td><b>Total</b></td><td class="num"><b>${tot.toFixed(1)}</b></td><td class="num"><b>${mmTot.toFixed(1)}</b></td></tr></tbody></table>
+  <div class="hint" style="margin-top:6px">Add ${(mmTot/n/x).toFixed(1)} µL of master mix per tube, then the components marked "separately".</div>`;
 }
 ['#pcrN','#pcrX','#pcrKind'].forEach(s=>$(s).addEventListener('input',renderPcr));
 $('#pcrProg').innerHTML=PROGRAMS.map(p=>`<div class="card"><h4>${p.n}</h4><ol class="hint" style="margin:0;padding-left:18px">${p.s.map(s=>`<li>${s}</li>`).join('')}</ol></div>`).join('');
 function renderNmol(){
   const n=+$('#nmol').value||0;
-  $('#nmolOut').innerHTML = n? `Aggiungi <b>${(n*10).toFixed(0)} µL</b> di acqua NFW → stock 100 µM. Poi diluizione 1:10 → <b>10 µM</b> di lavoro.` : '';
+  $('#nmolOut').innerHTML = n? `Add <b>${(n*10).toFixed(0)} µL</b> of nuclease-free water → 100 µM stock. Then dilute 1:10 → <b>10 µM</b> working solution.` : '';
 }
 $('#nmol').addEventListener('input',renderNmol);
 
