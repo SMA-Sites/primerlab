@@ -2077,7 +2077,7 @@ function asmDesign(T0, cdsStart, cluster, subset, opt){
   const d=designPrimers(T0, cdsStart, targets, opt);
   if(d.error) return {error:d.error};
   // il reverse deve coprire almeno tutta la sovrapposizione, altrimenti la giunzione
-  // condivide meno basi di quelle chieste e l'assemblaggio perde efficienza
+  // condivide meno basi di quelle chieste
   let region=d.rev.region;
   if(region.length<opt.block) region=T0.slice(Math.max(0,d.startNt-opt.block), d.startNt).toUpperCase();
   const rev=rc(region);
@@ -2102,51 +2102,94 @@ function asmDesign(T0, cdsStart, cluster, subset, opt){
           overlap:Math.min(d.fwd.up.length, region.length)};
 }
 
+/** I primer di clonaggio agli estremi del gene — nel protocollo del gruppo NdeI_F e XhoI_R.
+ *  Si cercano nell'inventario: un primer che compaia tale e quale nel templato e' un forward,
+ *  uno il cui complemento inverso vi compaia e' un reverse. Si prendono i piu' esterni.
+ *  Se l'inventario non ne ha, si disegnano dagli estremi del riferimento. */
+function asmFlank(T0, opt){
+  let F=null, R=null;
+  for(const p of (INV||[])){
+    const s=cleanSeq(p.seq||'').toUpperCase();
+    if(s.length<12 || /[^ACGT]/.test(s)) continue;
+    const i=T0.indexOf(s);
+    if(i>=0 && (!F || i<F.pos)) F={name:p.name, seq:s, pos:i, end:i+s.length, daInv:true};
+    const j=T0.indexOf(rc(s));
+    if(j>=0 && (!R || j+s.length>R.end)) R={name:p.name, seq:s, pos:j, end:j+s.length, daInv:true};
+  }
+  const cresci=(da, avanti)=>{
+    let best=null;
+    for(let L=15; L<=Math.min(45, avanti? T0.length-da : da); L++){
+      const s=avanti ? T0.slice(da,da+L).toUpperCase() : T0.slice(da-L,da).toUpperCase();
+      const tm=nebTm(avanti?s:rc(s), opt.tmOpt); if(!tm||tm.tooMany) continue;
+      const dd=Math.abs(tm.mean-opt.tmTarget);
+      if(!best||dd<best.dd) best={s,tm,dd,L};
+    }
+    return best;
+  };
+  if(!F){ const b=cresci(0,true);
+    if(b) F={name:'flank_F', seq:b.s, pos:0, end:b.L, daInv:false, tm:b.tm}; }
+  if(!R){ const b=cresci(T0.length,false);
+    if(b) R={name:'flank_R', seq:rc(b.s), pos:T0.length-b.L, end:T0.length, daInv:false, tm:b.tm}; }
+  if(F && !F.tm) F.tm=nebTm(F.seq,opt.tmOpt);
+  if(R && !R.tm) R.tm=nebTm(R.seq,opt.tmOpt);
+  return {F,R};
+}
+
 let ASM={products:[], primers:[], variants:[], junctions:[]};
 let ASM_CORTI=[];
 
+/* Geometria, come nel protocollo del gruppo (Fragment assembly PCR):
+   il gene viene amplificato in pezzi LINEARI, con i primer di clonaggio agli estremi,
+   e i pezzi si riuniscono per assemblaggio prima di essere riclonati nel vettore.
+   Con n gruppi di mutazioni servono n+1 frammenti: il primo va dal flanking forward
+   alla prima giunzione, l'ultimo dall'ultima giunzione al flanking reverse.
+   Il forward di una giunzione si accoppia col reverse della giunzione SUCCESSIVA. */
 function cbAssembly(ref, chosen, maxN, T0, cdsStart){
   const bad=m=>{ $('#cbOut').innerHTML='<div class="card"><span class="pill bad">cannot be assembled</span><div style="margin-top:6px">'+m+'</div></div>'; };
   const block=asmBlock();
-  const opt={rule:'A', tmTarget:+$('#dTm').value, block, maxLen:+$('#dMax').value, tmOpt:tmOpts()};
+  const opt={rule:'A', tmTarget:+$('#dTm').value||60, block, maxLen:+$('#dMax').value||60, tmOpt:tmOpts()};
   const spanMax=maxClusterSpan(block, opt.maxLen);
   const span=Math.min(+$('#cbCluster').value||8, spanMax);
   const clusters=clusterMuts(chosen, span);
   const n=clusters.length;
 
-  // geometria di ogni giunzione, presa dalla versione completamente mutata:
-  // i bracci non dipendono da quali mutazioni del gruppo sono accese
+  const fl=asmFlank(T0, opt);
+  if(!fl.F || !fl.R){ bad('Could not work out the primers for the two ends of the gene.'); return; }
+
   const geom=[];
   for(const cl of clusters){
     const g=asmDesign(T0, cdsStart, cl, new Set(cl.map(m=>m.res)), opt);
     if(g.error){ bad('Junction at residue '+cl[0].res+': '+xmlEsc(g.error)); return; }
     geom.push(g);
   }
-  // Due giunzioni troppo vicine danno un frammento che e' quasi tutto giunzione: sotto
-  // 2 sovrapposizioni + 20 nt non resta sequenza propria da amplificare, e il prodotto
-  // non si purifica in modo sensato. Sotto i 150 bp si puo' fare, ma e' scomodo: lo diciamo.
+  // confini dei frammenti: 0 = dal flanking forward alla prima giunzione, n = dall'ultima al flanking reverse
+  const inizio=[fl.F.pos, ...geom.map(g=>g.startNt-g.overlap)];
+  const fine=[...geom.map(g=>g.startNt), fl.R.end];
+  const occupaF=[fl.F.end, ...geom.map(g=>g.fwdEnd)];
+  const occupaR=[...geom.map(g=>g.startNt-g.revRegion.length), fl.R.pos];
+  const nomeSx=k=>k===0? fl.F.name : clusters[k-1][0].label.replace('=','');
+  const nomeDx=k=>k===n? fl.R.name : clusters[k][0].label.replace('=','');
+
+  // Un frammento quasi tutto giunzione non ha sequenza propria da amplificare e non si
+  // purifica in modo sensato. Sotto i 150 bp si puo' fare, ma e' scomodo: lo diciamo.
   const minimo=2*block+20;
   const corti=[], impossibili=[];
-  for(let k=0;k+1<n;k++){
-    const bp=geom[k+1].startNt-geom[k].startNt+geom[k].overlap;
-    const spazio=(geom[k+1].startNt-geom[k+1].revRegion.length)-geom[k].fwdEnd;
-    const v={a:clusters[k], b:clusters[k+1], bp, spazio};
+  for(let k=0;k<=n;k++){
+    const bp=fine[k]-inizio[k], spazio=occupaR[k]-occupaF[k];
+    const v={eti:nomeSx(k)+' \u2192 '+nomeDx(k), bp, spazio};
     if(spazio<0 || bp<minimo) impossibili.push(v); else if(bp<150) corti.push(v);
   }
   if(impossibili.length){
-    bad('These groups are too far apart to share one primer, but too close to become separate fragments: '
-      +impossibili.map(v=>'<b>'+xmlEsc(v.a[0].label.replace('=',''))+'</b> and <b>'
-        +xmlEsc(v.b[0].label.replace('=',''))+'</b> (the fragment between them would be '
-        +(v.spazio<0 ? 'shorter than its own two primers' : 'only '+v.bp+' bp, and '+(2*block)+' of those are junction overlap')
-        +')').join('; ')
-      +'.<div class="hint" style="margin-top:6px">Either raise <i>One primer only if they span at most</i> so they end up '
-      +'in the same group (possible only up to '+spanMax+' residues with a '+block+' nt overlap), shorten the overlap, '
+    bad('These fragments cannot be made: '
+      +impossibili.map(v=>'<b>'+xmlEsc(v.eti)+'</b> would be '
+        +(v.spazio<0 ? 'shorter than its own two primers' : 'only '+v.bp+' bp, and '+(2*block)+' of those are junction overlap')).join('; ')
+      +'.<div class="hint" style="margin-top:6px">Either raise <i>One primer only if they span at most</i> so the groups merge '
+      +'(possible only up to '+spanMax+' residues with a '+block+' nt overlap), shorten the overlap, '
       +'or build these ones with the sequential strategy, which has no such gap.</div>');
     return;
   }
-  ASM_CORTI=corti.map(v=>({eti:v.a[0].label.replace('=','')+' \u2192 '+v.b[0].label.replace('=',''), bp:v.bp}));
+  ASM_CORTI=corti;
 
-  // combinazioni, come nella strategia sequenziale
   const combos=[];
   const rec=(start, acc)=>{
     if(acc.length) combos.push([...acc]);
@@ -2159,8 +2202,7 @@ function cbAssembly(ref, chosen, maxN, T0, cdsStart){
   rec(0, []);
   if(combos.length>2000){ flash('Too many combinations: lower the maximum per variant.'); return; }
 
-  const prodotti=new Map();          // chiave versione -> prodotto PCR
-  const primers=new Map();           // sequenza -> primer
+  const prodotti=new Map(), primers=new Map();
   const usaPrimer=(seq,name,role,tm)=>{
     if(!primers.has(seq)) primers.set(seq,{seq,name,role,tm,prodotti:new Set()});
     return primers.get(seq);
@@ -2170,27 +2212,36 @@ function cbAssembly(ref, chosen, maxN, T0, cdsStart){
     return on.length ? on.map(m=>m.label.replace('=','')).join('_')
                      : 'par'+cl[0].res+(cl.length>1?'-'+cl[cl.length-1].res:'');
   };
+  // reverse di ogni confine destro, calcolati una volta sola
+  const revDi=k=> k===n
+    ? usaPrimer(fl.R.seq, fl.R.name, fl.R.daInv?'flanking R (yours)':'flanking R', fl.R.tm)
+    : usaPrimer(geom[k].rev, clusters[k][0].refAA+clusters[k][0].res+'_R', 'junction R', geom[k].revTm);
+
   const varianti=[];
   for(const combo of combos){
     const pezzi=[];
-    for(let k=0;k<n;k++){
-      const cl=clusters[k];
-      const sub=new Set(combo.filter(m=>cl.some(c=>c.res===m.res)).map(m=>m.res));
-      const et=etichetta(cl,sub);
-      const chiave=k+'|'+et;
+    for(let k=0;k<=n;k++){
+      let et, chiave, F, muts;
+      if(k===0){ et='constant'; chiave='0'; }
+      else {
+        const cl=clusters[k-1];
+        const sub=new Set(combo.filter(m=>cl.some(c=>c.res===m.res)).map(m=>m.res));
+        et=etichetta(cl,sub); chiave=k+'|'+et;
+      }
       let p=prodotti.get(chiave);
       if(!p){
-        const g=asmDesign(T0, cdsStart, cl, sub, opt);
-        if(g.error){ bad('Junction at residue '+cl[0].res+': '+xmlEsc(g.error)); return; }
-        const kNext=(k+1)%n, gN=geom[kNext], clN=clusters[kNext];
-        const wrap=(kNext===0 && n>1) || n===1;
-        const F=usaPrimer(g.fwd, et+'_F', sub.size?'mutagenic F':'parental F', g.fwdTm);
-        const R=usaPrimer(gN.rev, clN[0].refAA+clN[0].res+'_R', 'junction R', gN.revTm);
-        p={chiave, k, et, mutato:sub.size>0,
-           nome:'Frag'+(k+1)+' ('+et+')', F, R, wrap,
-           bp: wrap ? null : (geom[kNext].startNt-g.startNt+g.overlap),
-           overlap:g.overlap, muts:cl.filter(m=>sub.has(m.res)).map(m=>m.label.replace('=','')),
-           varianti:[]};
+        if(k===0){ F=usaPrimer(fl.F.seq, fl.F.name, fl.F.daInv?'flanking F (yours)':'flanking F', fl.F.tm); muts=[]; }
+        else {
+          const cl=clusters[k-1];
+          const sub=new Set(combo.filter(m=>cl.some(c=>c.res===m.res)).map(m=>m.res));
+          const g=asmDesign(T0, cdsStart, cl, sub, opt);
+          if(g.error){ bad('Junction at residue '+cl[0].res+': '+xmlEsc(g.error)); return; }
+          F=usaPrimer(g.fwd, et+'_F', sub.size?'mutagenic F':'parental F', g.fwdTm);
+          muts=cl.filter(m=>sub.has(m.res)).map(m=>m.label.replace('=',''));
+        }
+        const R=revDi(k);
+        p={chiave, k, et, mutato:muts.length>0, nome:'Frag'+(k+1)+' ('+et+')',
+           F, R, bp:fine[k]-inizio[k], muts, varianti:[]};
         prodotti.set(chiave,p);
         F.prodotti.add(p.nome); R.prodotti.add(p.nome);
       }
@@ -2205,46 +2256,44 @@ function cbAssembly(ref, chosen, maxN, T0, cdsStart){
        primers:[...primers.values()].sort((a,b)=>b.prodotti.size-a.prodotti.size||a.name.localeCompare(b.name)),
        variants:varianti,
        junctions:clusters.map((cl,k)=>({k, cl, g:geom[k]})),
-       span, spanMax, block, n};
-  asmRender(ref);
+       span, spanMax, block, n, flank:fl};
+  asmRender();
 }
 
-function asmRender(ref){
-  const {products, primers, variants, junctions, block, n, span, spanMax}=ASM;
+function asmRender(){
+  const {products, primers, variants, junctions, block, n, span, spanMax, flank}=ASM;
   const nuovi=primers.filter(p=>!findInInventory(p.seq).some(h=>h.kind==='identical'));
   const sequenziali=variants.reduce((s,v)=>s+v.pezzi.filter(p=>p.mutato).length,0);
-  const tmTxt=t=>t&&!t.tooMany?t.mean.toFixed(1):'—';
+  const tmTxt=t=>t&&!t.tooMany?t.mean.toFixed(1):'\u2014';
+  const bersaglio=+$('#dTm').value||60;
   const fissaTxt=(CB.fixed&&CB.fixed.length)
     ? '<div class="hint" style="margin-top:6px">The fixed mutation '
       +CB.fixed.map(m=>'<b>'+xmlEsc(m.label.replace('=',''))+'</b>').join(', ')
       +' <b>has no primer and no junction</b>: it is already in the parent plasmid, so every fragment carries it.</div>' : '';
-  const bersaglio=+$('#dTm').value||60;
   const caldi=junctions.filter(j=>j.g.revTm && !j.g.revTm.tooMany && j.g.revTm.mean>bersaglio+5);
   const avvisoCaldi = caldi.length ? '<div class="hint" style="margin-top:6px"><span class="pill warn">hot reverse</span> '
-    +caldi.map(j=>'<b>'+xmlEsc(j.cl[0].refAA+j.cl[0].res+'_R')+'</b> melts at '
-      +j.g.revTm.mean.toFixed(1)+' \u00b0C').join(', ')
-    +' \u2014 the '+block+' nt overlap forces it longer than the Tm would want. '
+    +caldi.map(j=>'<b>'+xmlEsc(j.cl[0].refAA+j.cl[0].res+'_R')+'</b> melts at '+j.g.revTm.mean.toFixed(1)+' \u00b0C').join(', ')
+    +' \u2014 the '+block+' nt overlap forces it longer than its Tm would want. '
     +'Shorten the overlap, or run those PCRs at a higher annealing temperature.</div>' : '';
   const avvisoCorti = ASM_CORTI.length ? '<div class="hint" style="margin-top:6px"><span class="pill warn">short fragment</span> '
     +ASM_CORTI.map(c=>'<b>'+xmlEsc(c.eti)+'</b> '+c.bp+' bp').join(', ')
     +' \u2014 short products are harder to amplify cleanly and to purify. They work, but check the gel.</div>' : '';
-  const avviso = n===1
-    ? '<div class="hint" style="margin-top:6px"><span class="pill warn">only one junction</span> '
-      +'All the mutations you picked fit in a single primer, so there is nothing to split: this is the ordinary '
-      +'single-pair reaction, and the sequential strategy gives you the same thing more simply.</div>' : '';
+  const flankTxt='<div class="hint" style="margin-top:6px">Ends of the gene: <b>'+xmlEsc(flank.F.name)+'</b> and <b>'
+    +xmlEsc(flank.R.name)+'</b>'+(flank.F.daInv&&flank.R.daInv
+      ? ', both already in your inventory.'
+      : ', designed from the ends of the reference \u2014 replace them with your own cloning primers if you use fixed ones.')+'</div>';
   $('#cbOut').innerHTML=`
     <div class="card">
-      <h4>${n} fragments · ${products.length} PCR products · ${variants.length} variants</h4>
+      <h4>${n+1} fragments · ${products.length} PCR products · ${variants.length} variants</h4>
       <div>Make the <b>${products.length}</b> products below <b>once</b>, then every variant is a single
-        assembly reaction — Gibson/NEBuilder or overlap-extension PCR — joining ${n} of them.
+        assembly of ${n+1} of them, followed by the usual recloning.
         The same variants built one site at a time would cost <b>${sequenziali}</b> rounds in series.</div>
       <div style="margin-top:6px">They need <b>${primers.length}</b> distinct primers:
         <b>${nuovi.length}</b> to order and ${primers.length-nuovi.length} already in the lab.</div>
-      ${fissaTxt}${avviso}${avvisoCaldi}${avvisoCorti}
+      ${flankTxt}${fissaTxt}${avvisoCaldi}${avvisoCorti}
       <div class="hint" style="margin-top:6px">Junction overlap <b>${block} nt</b> of parental sequence,
-        the same in every variant. Mutations sit outside it, so no junction ever carries a mismatch.
-        Groups are formed up to ${span} residues apart (ceiling ${spanMax} with a ${block} nt overlap
-        and ${$('#dMax').value} nt primers).</div>
+        the same in every variant: mutations sit outside it, so no junction ever carries a mismatch.
+        Groups are formed up to ${span} residues apart (ceiling ${spanMax} with this overlap and ${$('#dMax').value} nt primers).</div>
       <div class="sticky-actions" style="margin-top:8px">
         <button class="btn sm" id="asmAdd">Add the ${nuovi.length} missing ones to the order list</button>
         <button class="btn sec sm" id="asmXlsx">Export everything to .xlsx</button>
@@ -2256,17 +2305,16 @@ function asmRender(ref){
       products.map(p=>`<tr>
         <td><b>${xmlEsc(p.nome)}</b></td>
         <td>${p.muts.length?p.muts.map(m=>`<span class="pill info">${xmlEsc(m)}</span>`).join(' ')
-          :'<span class="hint">nothing — parental version</span>'}</td>
+          :'<span class="hint">nothing \u2014 parental version</span>'}</td>
         <td class="mono" style="font-size:12px">${xmlEsc(p.F.name)}</td>
         <td class="mono" style="font-size:12px">${xmlEsc(p.R.name)}</td>
-        <td class="num">${p.bp==null?'<span class="hint" title="this fragment closes the circle through the vector">vector</span>':p.bp}</td>
+        <td class="num">${p.bp}</td>
         <td class="hint">${p.varianti.length} variant${p.varianti.length===1?'':'s'}</td></tr>`).join('')}</tbody></table>
     <h4 style="margin:14px 0 6px">Primers to order</h4>
     <div class="hint" style="margin-bottom:6px">For a mutagenic forward the Tm shown is that of the
       <b>matched arm</b>, which is what holds in the first cycle; for the others it is the whole primer.</div>
     <table><thead><tr><th>Name</th><th>Role</th><th>Sequence</th><th class="num">nt</th>
-      <th class="num" title="matched arm for a mutagenic primer, whole primer for a fully matched one">Tm</th>
-      <th>Used for</th><th>Inventory</th></tr></thead><tbody>${
+      <th class="num">Tm</th><th>Used for</th><th>Inventory</th></tr></thead><tbody>${
       primers.map(p=>`<tr>
         <td><b>${xmlEsc(p.name)}</b></td><td class="hint">${xmlEsc(p.role)}</td>
         <td class="mono" style="font-size:12px;word-break:break-all">${xmlEsc(p.seq)}</td>
@@ -2274,7 +2322,7 @@ function asmRender(ref){
         <td class="hint">${[...p.prodotti].map(x=>xmlEsc(x)).join('<br>')}</td>
         <td>${invBadge(p.seq)}</td></tr>`).join('')}</tbody></table>
     <h4 style="margin:14px 0 6px">Variants — one assembly each</h4>
-    <table><thead><tr><th>Variant</th><th class="num">mut.</th><th>Fragments to join</th></tr></thead><tbody>${
+    <table><thead><tr><th>Variant</th><th class="num">mut.</th><th>Fragments to join, in order</th></tr></thead><tbody>${
       variants.map(v=>`<tr>
         <td><b>${xmlEsc(v.nome)}</b></td>
         <td class="num">${v.combo.length+(CB.fixed?CB.fixed.length:0)}</td>
@@ -2286,8 +2334,8 @@ function asmRender(ref){
   };
   $('#asmXlsx').onclick=()=>{
     const rows=[['— PCR PRODUCTS —'],['Fragment','Installs','Forward','Reverse','bp','No. of variants','Variants']];
-    for(const p of products) rows.push([p.nome, p.muts.join(' / '), p.F.name, p.R.name,
-      p.bp==null?'through the vector':p.bp, p.varianti.length, p.varianti.join('  ')]);
+    for(const p of products) rows.push([p.nome, p.muts.join(' / '), p.F.name, p.R.name, p.bp,
+      p.varianti.length, p.varianti.join('  ')]);
     rows.push([],['— PRIMERS —'],['Name','Role','Sequence','nt','Tm','Used for','In the lab']);
     for(const p of primers){
       const h=findInInventory(p.seq).find(x=>x.kind==='identical');
