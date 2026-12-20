@@ -254,6 +254,12 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px}
       <div><label title="Distance between the first and last mutation in the group">One primer only if they span at most</label>
         <input type="number" id="cbCluster" value="8" min="1" max="12" style="width:70px"> <span class="hint">residues</span></div>
       <div><label>Mutations per variant, at most</label><input type="number" id="cbMax" value="4" min="1" max="10" style="width:70px"></div>
+      <div style="min-width:230px"><label title="How the mutations get installed">Strategy</label><select id="cbStrategy">
+        <option value="rounds">Sequential rounds — one site at a time</option>
+        <option value="asm">Fragment assembly — for distant mutations</option>
+      </select></div>
+      <div id="cbAsmOpts" style="display:none"><label title="Parental sequence shared by two neighbouring fragments">Junction overlap</label>
+        <input type="number" id="cbOverlap" value="20" min="15" max="40" style="width:70px"> <span class="hint">nt</span></div>
       <div><label>Minimum quality</label><input type="number" id="cbQ" value="30" style="width:70px"></div>
       <div><label>&nbsp;</label><label style="font-size:13px"><input type="checkbox" id="cbSilent"> include silent changes</label></div>
       <div><label>&nbsp;</label><button class="btn sec sm" id="cbScan">Re-read the mutations</button></div>
@@ -1878,6 +1884,7 @@ function cbGenerateInner(){
     $('#cbOut').innerHTML='<span class="pill bad">The parent plasmid has a deletion inside the CDS: check the read.</span>';
     return;
   }
+  if($('#cbStrategy').value==='asm'){ cbAssembly(ref, chosen, maxN, T0, cdsStart); return; }
   // tutte le combinazioni di dimensione 1..maxN, scartando quelle impossibili
   const combos=[];
   const rec=(start, acc)=>{
@@ -2034,9 +2041,265 @@ function cbRender(){
     download(xlsxBlob('Combinations',rows),'mutant_combinations.xlsx');
   };
 }
+$('#cbStrategy').addEventListener('change',()=>{
+  $('#cbAsmOpts').style.display = $('#cbStrategy').value==='asm' ? '' : 'none';
+  $('#cbOut').innerHTML='';
+});
 $('#cbScan').onclick=cbScan;
 $('#cbGo').onclick=cbGenerate;
 ['#cbQ','#cbSilent','#cbMother'].forEach(s=>$(s).addEventListener('change',cbScan));
+
+/* =========================================================================
+   12c. Assemblaggio per frammenti — mutazioni lontane fra loro
+   =========================================================================
+   Un primer mutagenico copre al massimo una trentina di basi: mutazioni piu'
+   lontane non ci stanno dentro insieme. La via sequenziale le installa una alla
+   volta, e ogni passo costa PCR + DpnI + trasformazione + sequenziamento.
+   Qui invece il plasmide viene diviso in frammenti, con una giunzione appena a
+   monte di ogni gruppo di mutazioni. Cosi' la mutazione viaggia DENTRO il
+   frammento, portata dal suo forward, mentre la sovrapposizione fra frammenti
+   resta sequenza parentale e quindi identica in tutte le varianti: i frammenti
+   si preparano una volta sola e si ricombinano, e ogni variante e' un solo
+   assemblaggio invece di una catena di round.
+   Geometria: il forward della giunzione k si accoppia con il reverse della
+   giunzione k+1, non con il proprio. L'ultimo frammento chiude attraverso il
+   vettore. */
+function asmBlock(){ return Math.max(15, Math.min(40, +($('#cbOverlap')||{}).value || 20)); }
+
+/** Primer di una giunzione per un dato sottoinsieme di mutazioni del gruppo.
+ *  Il sottoinsieme cambia solo il centro: i bracci, e quindi la giunzione, restano fissi. */
+function asmDesign(T0, cdsStart, cluster, subset, opt){
+  const targets=cluster.map(m=>{
+    const p=cdsStart+(m.res-1)*3, par=T0.slice(p,p+3).toUpperCase();
+    return {res:m.res, codon:subset.has(m.res)?m.codon:par, label:m.label,
+            aa:m.obsAA, refCodon:par, refAA:m.refAA};
+  });
+  const d=designPrimers(T0, cdsStart, targets, opt);
+  if(d.error) return {error:d.error};
+  // il reverse deve coprire almeno tutta la sovrapposizione, altrimenti la giunzione
+  // condivide meno basi di quelle chieste e l'assemblaggio perde efficienza
+  let region=d.rev.region;
+  if(region.length<opt.block) region=T0.slice(Math.max(0,d.startNt-opt.block), d.startNt).toUpperCase();
+  const rev=rc(region);
+  // Nella versione parentale non c'e' nessun mismatch da tenere appaiato, quindi non serve
+  // la geometria lunga del primer mutagenico: basta partire dalla giunzione e fermarsi al Tm
+  // voluto. Un 50-mero di sola sequenza parentale costerebbe di piu' e avrebbe un Tm molto
+  // piu' alto del reverse con cui deve lavorare.
+  let fwd=d.fwd.seq, fwdTm=d.fwd.anchorTm, fwdEnd=d.endNt+d.fwd.dn.length;
+  if(subset.size===0){
+    const da=d.startNt-d.fwd.up.length;
+    let best=null;
+    for(let L=d.fwd.up.length; L<=Math.min(fwd.length, d.fwd.up.length+25); L++){
+      const s=T0.slice(da,da+L).toUpperCase(); if(s.length<L) break;
+      const tm=nebTm(s,opt.tmOpt); if(!tm||tm.tooMany) continue;
+      const dd=Math.abs(tm.mean-opt.tmTarget);
+      if(!best||dd<best.dd) best={seq:s,tm,dd};
+    }
+    if(best){ fwd=best.seq; fwdTm=best.tm; fwdEnd=da+best.seq.length; }
+  }
+  return {fwd, fwdTm, rev, revRegion:region, revTm:nebTm(rev,opt.tmOpt),
+          startNt:d.startNt, endNt:d.endNt, fwdEnd,
+          overlap:Math.min(d.fwd.up.length, region.length)};
+}
+
+let ASM={products:[], primers:[], variants:[], junctions:[]};
+let ASM_CORTI=[];
+
+function cbAssembly(ref, chosen, maxN, T0, cdsStart){
+  const bad=m=>{ $('#cbOut').innerHTML='<div class="card"><span class="pill bad">cannot be assembled</span><div style="margin-top:6px">'+m+'</div></div>'; };
+  const block=asmBlock();
+  const opt={rule:'A', tmTarget:+$('#dTm').value, block, maxLen:+$('#dMax').value, tmOpt:tmOpts()};
+  const spanMax=maxClusterSpan(block, opt.maxLen);
+  const span=Math.min(+$('#cbCluster').value||8, spanMax);
+  const clusters=clusterMuts(chosen, span);
+  const n=clusters.length;
+
+  // geometria di ogni giunzione, presa dalla versione completamente mutata:
+  // i bracci non dipendono da quali mutazioni del gruppo sono accese
+  const geom=[];
+  for(const cl of clusters){
+    const g=asmDesign(T0, cdsStart, cl, new Set(cl.map(m=>m.res)), opt);
+    if(g.error){ bad('Junction at residue '+cl[0].res+': '+xmlEsc(g.error)); return; }
+    geom.push(g);
+  }
+  // Due giunzioni troppo vicine danno un frammento che e' quasi tutto giunzione: sotto
+  // 2 sovrapposizioni + 20 nt non resta sequenza propria da amplificare, e il prodotto
+  // non si purifica in modo sensato. Sotto i 150 bp si puo' fare, ma e' scomodo: lo diciamo.
+  const minimo=2*block+20;
+  const corti=[], impossibili=[];
+  for(let k=0;k+1<n;k++){
+    const bp=geom[k+1].startNt-geom[k].startNt+geom[k].overlap;
+    const spazio=(geom[k+1].startNt-geom[k+1].revRegion.length)-geom[k].fwdEnd;
+    const v={a:clusters[k], b:clusters[k+1], bp, spazio};
+    if(spazio<0 || bp<minimo) impossibili.push(v); else if(bp<150) corti.push(v);
+  }
+  if(impossibili.length){
+    bad('These groups are too far apart to share one primer, but too close to become separate fragments: '
+      +impossibili.map(v=>'<b>'+xmlEsc(v.a[0].label.replace('=',''))+'</b> and <b>'
+        +xmlEsc(v.b[0].label.replace('=',''))+'</b> (the fragment between them would be '
+        +(v.spazio<0 ? 'shorter than its own two primers' : 'only '+v.bp+' bp, and '+(2*block)+' of those are junction overlap')
+        +')').join('; ')
+      +'.<div class="hint" style="margin-top:6px">Either raise <i>One primer only if they span at most</i> so they end up '
+      +'in the same group (possible only up to '+spanMax+' residues with a '+block+' nt overlap), shorten the overlap, '
+      +'or build these ones with the sequential strategy, which has no such gap.</div>');
+    return;
+  }
+  ASM_CORTI=corti.map(v=>({eti:v.a[0].label.replace('=','')+' \u2192 '+v.b[0].label.replace('=',''), bp:v.bp}));
+
+  // combinazioni, come nella strategia sequenziale
+  const combos=[];
+  const rec=(start, acc)=>{
+    if(acc.length) combos.push([...acc]);
+    if(acc.length>=maxN) return;
+    for(let i=start;i<chosen.length;i++){
+      if(acc.some(m=>m.res===chosen[i].res)) continue;
+      acc.push(chosen[i]); rec(i+1, acc); acc.pop();
+    }
+  };
+  rec(0, []);
+  if(combos.length>2000){ flash('Too many combinations: lower the maximum per variant.'); return; }
+
+  const prodotti=new Map();          // chiave versione -> prodotto PCR
+  const primers=new Map();           // sequenza -> primer
+  const usaPrimer=(seq,name,role,tm)=>{
+    if(!primers.has(seq)) primers.set(seq,{seq,name,role,tm,prodotti:new Set()});
+    return primers.get(seq);
+  };
+  const etichetta=(cl,sub)=>{
+    const on=cl.filter(m=>sub.has(m.res));
+    return on.length ? on.map(m=>m.label.replace('=','')).join('_')
+                     : 'par'+cl[0].res+(cl.length>1?'-'+cl[cl.length-1].res:'');
+  };
+  const varianti=[];
+  for(const combo of combos){
+    const pezzi=[];
+    for(let k=0;k<n;k++){
+      const cl=clusters[k];
+      const sub=new Set(combo.filter(m=>cl.some(c=>c.res===m.res)).map(m=>m.res));
+      const et=etichetta(cl,sub);
+      const chiave=k+'|'+et;
+      let p=prodotti.get(chiave);
+      if(!p){
+        const g=asmDesign(T0, cdsStart, cl, sub, opt);
+        if(g.error){ bad('Junction at residue '+cl[0].res+': '+xmlEsc(g.error)); return; }
+        const kNext=(k+1)%n, gN=geom[kNext], clN=clusters[kNext];
+        const wrap=(kNext===0 && n>1) || n===1;
+        const F=usaPrimer(g.fwd, et+'_F', sub.size?'mutagenic F':'parental F', g.fwdTm);
+        const R=usaPrimer(gN.rev, clN[0].refAA+clN[0].res+'_R', 'junction R', gN.revTm);
+        p={chiave, k, et, mutato:sub.size>0,
+           nome:'Frag'+(k+1)+' ('+et+')', F, R, wrap,
+           bp: wrap ? null : (geom[kNext].startNt-g.startNt+g.overlap),
+           overlap:g.overlap, muts:cl.filter(m=>sub.has(m.res)).map(m=>m.label.replace('=','')),
+           varianti:[]};
+        prodotti.set(chiave,p);
+        F.prodotti.add(p.nome); R.prodotti.add(p.nome);
+      }
+      pezzi.push(p);
+    }
+    const nome=[...(CB.fixed||[]).map(m=>m.label.replace('=','')), ...combo.map(m=>m.label.replace('=',''))].join('+');
+    for(const p of pezzi) if(!p.varianti.includes(nome)) p.varianti.push(nome);
+    varianti.push({combo, nome, pezzi});
+  }
+  varianti.sort((a,b)=>a.combo.length-b.combo.length || a.nome.localeCompare(b.nome));
+  ASM={products:[...prodotti.values()].sort((a,b)=>a.k-b.k||a.et.localeCompare(b.et)),
+       primers:[...primers.values()].sort((a,b)=>b.prodotti.size-a.prodotti.size||a.name.localeCompare(b.name)),
+       variants:varianti,
+       junctions:clusters.map((cl,k)=>({k, cl, g:geom[k]})),
+       span, spanMax, block, n};
+  asmRender(ref);
+}
+
+function asmRender(ref){
+  const {products, primers, variants, junctions, block, n, span, spanMax}=ASM;
+  const nuovi=primers.filter(p=>!findInInventory(p.seq).some(h=>h.kind==='identical'));
+  const sequenziali=variants.reduce((s,v)=>s+v.pezzi.filter(p=>p.mutato).length,0);
+  const tmTxt=t=>t&&!t.tooMany?t.mean.toFixed(1):'—';
+  const fissaTxt=(CB.fixed&&CB.fixed.length)
+    ? '<div class="hint" style="margin-top:6px">The fixed mutation '
+      +CB.fixed.map(m=>'<b>'+xmlEsc(m.label.replace('=',''))+'</b>').join(', ')
+      +' <b>has no primer and no junction</b>: it is already in the parent plasmid, so every fragment carries it.</div>' : '';
+  const bersaglio=+$('#dTm').value||60;
+  const caldi=junctions.filter(j=>j.g.revTm && !j.g.revTm.tooMany && j.g.revTm.mean>bersaglio+5);
+  const avvisoCaldi = caldi.length ? '<div class="hint" style="margin-top:6px"><span class="pill warn">hot reverse</span> '
+    +caldi.map(j=>'<b>'+xmlEsc(j.cl[0].refAA+j.cl[0].res+'_R')+'</b> melts at '
+      +j.g.revTm.mean.toFixed(1)+' \u00b0C').join(', ')
+    +' \u2014 the '+block+' nt overlap forces it longer than the Tm would want. '
+    +'Shorten the overlap, or run those PCRs at a higher annealing temperature.</div>' : '';
+  const avvisoCorti = ASM_CORTI.length ? '<div class="hint" style="margin-top:6px"><span class="pill warn">short fragment</span> '
+    +ASM_CORTI.map(c=>'<b>'+xmlEsc(c.eti)+'</b> '+c.bp+' bp').join(', ')
+    +' \u2014 short products are harder to amplify cleanly and to purify. They work, but check the gel.</div>' : '';
+  const avviso = n===1
+    ? '<div class="hint" style="margin-top:6px"><span class="pill warn">only one junction</span> '
+      +'All the mutations you picked fit in a single primer, so there is nothing to split: this is the ordinary '
+      +'single-pair reaction, and the sequential strategy gives you the same thing more simply.</div>' : '';
+  $('#cbOut').innerHTML=`
+    <div class="card">
+      <h4>${n} fragments · ${products.length} PCR products · ${variants.length} variants</h4>
+      <div>Make the <b>${products.length}</b> products below <b>once</b>, then every variant is a single
+        assembly reaction — Gibson/NEBuilder or overlap-extension PCR — joining ${n} of them.
+        The same variants built one site at a time would cost <b>${sequenziali}</b> rounds in series.</div>
+      <div style="margin-top:6px">They need <b>${primers.length}</b> distinct primers:
+        <b>${nuovi.length}</b> to order and ${primers.length-nuovi.length} already in the lab.</div>
+      ${fissaTxt}${avviso}${avvisoCaldi}${avvisoCorti}
+      <div class="hint" style="margin-top:6px">Junction overlap <b>${block} nt</b> of parental sequence,
+        the same in every variant. Mutations sit outside it, so no junction ever carries a mismatch.
+        Groups are formed up to ${span} residues apart (ceiling ${spanMax} with a ${block} nt overlap
+        and ${$('#dMax').value} nt primers).</div>
+      <div class="sticky-actions" style="margin-top:8px">
+        <button class="btn sm" id="asmAdd">Add the ${nuovi.length} missing ones to the order list</button>
+        <button class="btn sec sm" id="asmXlsx">Export everything to .xlsx</button>
+      </div>
+    </div>
+    <h4 style="margin:12px 0 6px">PCR products — made once, reused by every variant</h4>
+    <table><thead><tr><th>Fragment</th><th>Installs</th><th>Forward</th><th>Reverse</th>
+      <th class="num">bp</th><th>Used in</th></tr></thead><tbody>${
+      products.map(p=>`<tr>
+        <td><b>${xmlEsc(p.nome)}</b></td>
+        <td>${p.muts.length?p.muts.map(m=>`<span class="pill info">${xmlEsc(m)}</span>`).join(' ')
+          :'<span class="hint">nothing — parental version</span>'}</td>
+        <td class="mono" style="font-size:12px">${xmlEsc(p.F.name)}</td>
+        <td class="mono" style="font-size:12px">${xmlEsc(p.R.name)}</td>
+        <td class="num">${p.bp==null?'<span class="hint" title="this fragment closes the circle through the vector">vector</span>':p.bp}</td>
+        <td class="hint">${p.varianti.length} variant${p.varianti.length===1?'':'s'}</td></tr>`).join('')}</tbody></table>
+    <h4 style="margin:14px 0 6px">Primers to order</h4>
+    <div class="hint" style="margin-bottom:6px">For a mutagenic forward the Tm shown is that of the
+      <b>matched arm</b>, which is what holds in the first cycle; for the others it is the whole primer.</div>
+    <table><thead><tr><th>Name</th><th>Role</th><th>Sequence</th><th class="num">nt</th>
+      <th class="num" title="matched arm for a mutagenic primer, whole primer for a fully matched one">Tm</th>
+      <th>Used for</th><th>Inventory</th></tr></thead><tbody>${
+      primers.map(p=>`<tr>
+        <td><b>${xmlEsc(p.name)}</b></td><td class="hint">${xmlEsc(p.role)}</td>
+        <td class="mono" style="font-size:12px;word-break:break-all">${xmlEsc(p.seq)}</td>
+        <td class="num">${p.seq.length}</td><td class="num">${tmTxt(p.tm)}</td>
+        <td class="hint">${[...p.prodotti].map(x=>xmlEsc(x)).join('<br>')}</td>
+        <td>${invBadge(p.seq)}</td></tr>`).join('')}</tbody></table>
+    <h4 style="margin:14px 0 6px">Variants — one assembly each</h4>
+    <table><thead><tr><th>Variant</th><th class="num">mut.</th><th>Fragments to join</th></tr></thead><tbody>${
+      variants.map(v=>`<tr>
+        <td><b>${xmlEsc(v.nome)}</b></td>
+        <td class="num">${v.combo.length+(CB.fixed?CB.fixed.length:0)}</td>
+        <td>${v.pezzi.map(p=>`<span class="pill ${p.mutato?'info':''}">${xmlEsc(p.nome)}</span>`).join(' ')}</td>
+      </tr>`).join('')}</tbody></table>`;
+  $('#asmAdd').onclick=()=>{
+    for(const p of nuovi) ORDER.push({name:p.name, seq:p.seq, scale:'25 nmol', purif:'Standard desalting'});
+    DB.set('order',ORDER); renderOrder(); flash(`${nuovi.length} primers added to the order list.`);
+  };
+  $('#asmXlsx').onclick=()=>{
+    const rows=[['— PCR PRODUCTS —'],['Fragment','Installs','Forward','Reverse','bp','No. of variants','Variants']];
+    for(const p of products) rows.push([p.nome, p.muts.join(' / '), p.F.name, p.R.name,
+      p.bp==null?'through the vector':p.bp, p.varianti.length, p.varianti.join('  ')]);
+    rows.push([],['— PRIMERS —'],['Name','Role','Sequence','nt','Tm','Used for','In the lab']);
+    for(const p of primers){
+      const h=findInInventory(p.seq).find(x=>x.kind==='identical');
+      rows.push([p.name,p.role,p.seq,p.seq.length,
+        p.tm&&!p.tm.tooMany?Math.round(p.tm.mean*10)/10:'', [...p.prodotti].join('  '), h?h.p.name:'to order']);
+    }
+    rows.push([],['— VARIANTS —'],['Variant','No. of mutations','Fragments to join']);
+    for(const v of variants) rows.push([v.nome, v.combo.length+(CB.fixed?CB.fixed.length:0),
+      v.pezzi.map(p=>p.nome).join('  ')]);
+    download(xlsxBlob('Assembly',rows),'fragment_assembly.xlsx');
+  };
+}
 
 function renderOrder(){
   const el=$('#orderBox');
