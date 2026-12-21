@@ -323,7 +323,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px}
       <table id="invTable">
         <thead><tr>
           <th>Name</th><th>Sequence</th><th class="num">nt</th><th class="num">Tm</th><th class="num">%GC</th>
-          <th>Status</th><th>Location</th><th>Project</th><th>Source</th><th></th>
+          <th>Status</th><th>Location</th><th>Project</th><th id="invThSrc">Source</th><th></th>
         </tr></thead>
         <tbody></tbody>
       </table>
@@ -2412,6 +2412,10 @@ function renderInv(){
   $('#invCount').textContent = INV.length
     ? `${rows.length} of ${INV.length} primers`
     : 'Inventory empty. Connect the group\u2019s shared Excel file below to see it.';
+  // la provenienza esiste solo per chi ha l'inventario di partenza: altrove la colonna
+  // resterebbe vuota in ogni riga, e una colonna sempre vuota e' solo rumore
+  const conOrigine = INV.some(p=>(p.origin||'').trim());
+  const thSrc=$('#invThSrc'); if(thSrc) thSrc.style.display = conOrigine ? '' : 'none';
   const tb=$('#invTable tbody'); tb.innerHTML='';
   for(const p of rows){
     const t=p.tm ?? (()=>{const x=nebTm(p.seq,tmOpts());return x&&!x.tooMany?Math.round(x.mean*10)/10:null;})();
@@ -2424,8 +2428,8 @@ function renderInv(){
       <td><select data-st="${p.id}">${['available','ordered','out of stock'].map(s=>`<option ${((p.status||'available')===s)?'selected':''}>${s}</option>`).join('')}</select></td>
       <td><input type="text" data-loc="${p.id}" value="${xmlEsc(p.loc||'')}" placeholder="box / pos" style="width:110px"></td>
       <td><input type="text" data-prj="${p.id}" value="${xmlEsc(p.project||'')}" placeholder="project" style="width:110px"></td>
-      <td class="hint">${xmlEsc(p.origin||'')}</td>
-      <td class="sticky-actions"><button class="btn sec sm" data-cp="${xmlEsc(p.seq)}">copy</button><button class="btn sec sm" data-rm="${p.id}">×</button></td>`;
+      ${conOrigine?`<td class="hint">${xmlEsc(p.origin||'')}</td>`:''}
+      <td class="sticky-actions" style="flex-wrap:nowrap"><button class="btn sec sm" data-cp="${xmlEsc(p.seq)}">copy</button><button class="btn sec sm" data-rm="${p.id}">×</button></td>`;
     tb.appendChild(tr);
   }
   tb.querySelectorAll('[data-st]').forEach(s=>s.onchange=()=>{const p=INV.find(x=>x.id===s.dataset.st);p.status=s.value;p.upd=nowStamp();invSave();});
@@ -2738,9 +2742,9 @@ function sharedRead(rows){
   return out;
 }
 function sharedRows(list){
-  const rows=[['Name','Sequence','Tm','Status','Location','Project','Source','Added','Updated']];
+  const rows=[['Name','Sequence','Tm','Status','Location','Project','Added','Updated']];
   for(const p of list) rows.push([p.name, p.seq, (p.tm==null?'':p.tm), p.status||'available',
-    p.loc||'', p.project||'', p.origin||'', p.added||'', p.upd||'']);
+    p.loc||'', p.project||'', p.added||'', p.upd||'']);
   return rows;
 }
 
