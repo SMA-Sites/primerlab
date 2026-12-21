@@ -289,7 +289,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px}
     <h2>Primer inventory</h2>
     <div class="row">
       <div style="flex:1;min-width:260px">
-        <label>Search — name, sequence, position (e.g. <span class="mono">20</span>), file, notes</label>
+        <label>Search — name, sequence, position (e.g. <span class="mono">20</span>), file, project</label>
         <input type="text" id="invQ" placeholder="L20x   /   GGTGCTCAGATCCATCA   /   20   /   Round 1">
       </div>
       <div>
@@ -323,7 +323,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px}
       <table id="invTable">
         <thead><tr>
           <th>Name</th><th>Sequence</th><th class="num">nt</th><th class="num">Tm</th><th class="num">%GC</th>
-          <th>Status</th><th>Location</th><th>Source</th><th>Notes</th><th></th>
+          <th>Status</th><th>Location</th><th>Project</th><th>Source</th><th></th>
         </tr></thead>
         <tbody></tbody>
       </table>
@@ -1076,13 +1076,19 @@ const SEED_PRIMERS = [];
 const STATI={'disponibile':'available','ordinato':'ordered','esaurito':'out of stock'};
 function normStatus(v){const k=String(v==null?'':v).toLowerCase().trim();return STATI[k]||v||'available';}
 let INV = DB.get('inventory', null);
-if(INV) INV.forEach(p=>{ p.status=normStatus(p.status); });
+if(INV) INV.forEach(p=>{
+  p.status=normStatus(p.status);
+  // la vecchia colonna Notes conteneva solo percentuali di GC, che l'app calcola da se':
+  // non vanno travasate nel progetto, che e' un'altra cosa
+  if(p.project===undefined){ p.project=''; }
+  delete p.note;
+});
 let INV_UNDO=null;
 let SYNC_HOOK=null;
 function seedInventory(force){
   if(INV && !force) return;
   INV = SEED_PRIMERS.map((p,i)=>({
-    id:'s'+i, name:p.name, seq:p.seq, tm:p.tm, note:p.note||'',
+    id:'s'+i, name:p.name, seq:p.seq, tm:p.tm, project:'',
     origin:(p.file||'')+(p.sheet?' · '+p.sheet:''), status:'available', loc:'', added:''
   }));
   DB.set('inventory',INV);
@@ -2379,7 +2385,7 @@ $('#ordToInv').onclick=()=>{
     if(findInInventory(o.seq).some(h=>h.kind==='identical')) continue;
     const t=nebTm(o.seq,tmOpts());
     INV.push({id:'u'+Date.now()+'_'+(n++), name:o.name, seq:o.seq,
-      tm:t&&!t.tooMany?Math.round(t.mean*10)/10:null, note:'', origin:'ordered from PrimerLab',
+      tm:t&&!t.tooMany?Math.round(t.mean*10)/10:null, project:'', origin:'ordered from PrimerLab',
       status:'ordered', loc:'', added:new Date().toISOString().slice(0,10)});
   }
   invSave(); renderInv(); flash(`${n} primers added to the inventory as "ordered".`);
@@ -2397,7 +2403,7 @@ function renderInv(){
     if(!q) return true;
     // una query di soli numeri = posizione del residuo, confronto esatto (così "20" non pesca V208x)
     if(/^\d+$/.test(q)) return posOf(p)===+q;
-    const hay=[p.name,p.seq,p.note,p.origin,p.loc].join(' ').toUpperCase();
+    const hay=[p.name,p.seq,p.project,p.origin,p.loc].join(' ').toUpperCase();
     if(hay.includes(q)) return true;
     const rq=rc(q.replace(/[^ACGTN]/g,''));
     if(rq.length>7 && (p.seq||'').toUpperCase().includes(rq)) return true;
@@ -2411,19 +2417,20 @@ function renderInv(){
     const t=p.tm ?? (()=>{const x=nebTm(p.seq,tmOpts());return x&&!x.tooMany?Math.round(x.mean*10)/10:null;})();
     const tr=document.createElement('tr');
     tr.innerHTML=`<td><b>${xmlEsc(p.name)}</b></td>
-      <td class="mono" style="font-size:12px;max-width:380px;word-break:break-all">${xmlEsc(p.seq)}</td>
+      <td class="mono" style="font-size:12px;min-width:270px;max-width:380px;word-break:break-all">${xmlEsc(p.seq)}</td>
       <td class="num">${(p.seq||'').length}</td>
       <td class="num">${t??'—'}</td>
       <td class="num">${gcPct(p.seq||'')}</td>
       <td><select data-st="${p.id}">${['available','ordered','out of stock'].map(s=>`<option ${((p.status||'available')===s)?'selected':''}>${s}</option>`).join('')}</select></td>
       <td><input type="text" data-loc="${p.id}" value="${xmlEsc(p.loc||'')}" placeholder="box / pos" style="width:110px"></td>
+      <td><input type="text" data-prj="${p.id}" value="${xmlEsc(p.project||'')}" placeholder="project" style="width:110px"></td>
       <td class="hint">${xmlEsc(p.origin||'')}</td>
-      <td class="hint">${xmlEsc(p.note||'')}</td>
       <td class="sticky-actions"><button class="btn sec sm" data-cp="${xmlEsc(p.seq)}">copy</button><button class="btn sec sm" data-rm="${p.id}">×</button></td>`;
     tb.appendChild(tr);
   }
   tb.querySelectorAll('[data-st]').forEach(s=>s.onchange=()=>{const p=INV.find(x=>x.id===s.dataset.st);p.status=s.value;p.upd=nowStamp();invSave();});
   tb.querySelectorAll('[data-loc]').forEach(s=>s.onchange=()=>{const p=INV.find(x=>x.id===s.dataset.loc);p.loc=s.value;p.upd=nowStamp();invSave();});
+  tb.querySelectorAll('[data-prj]').forEach(s=>s.onchange=()=>{const p=INV.find(x=>x.id===s.dataset.prj);p.project=s.value;p.upd=nowStamp();invSave();});
   tb.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.cp);flash('Copied.');});
   tb.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
     if(!confirm('Delete this primer?'))return;
@@ -2436,17 +2443,17 @@ $('#invAdd').onclick=()=>{
   const name=prompt('Primer name:'); if(!name)return;
   const seq=(prompt('Sequence 5′→3′:')||'').toUpperCase().replace(/[^ACGTRYSWKMBDHVN]/g,'');
   if(!seq)return;
-  INV.unshift({id:'u'+Date.now(),name,seq,tm:null,note:'',origin:'added by hand',status:'available',loc:'',
+  INV.unshift({id:'u'+Date.now(),name,seq,tm:null,project:'',origin:'added by hand',status:'available',loc:'',
     added:new Date().toISOString().slice(0,10), upd:nowStamp()});
   invSave(); renderInv();
 };
 $('#invSeed').onclick=()=>{ if(!confirm('Replace the inventory with the 163 primers from the starting Excel files? Any changes you made will be lost.'))return;
   seedInventory(true); renderInv(); flash('Inventory restored.'); };
 $('#invExport').onclick=()=>{
-  const rows=[['Name','Sequence','nt','Tm (°C)','%GC','Status','Location','Source','Notes']];
+  const rows=[['Name','Sequence','nt','Tm (°C)','%GC','Status','Location','Project','Source']];
   for(const p of INV){
     const t=p.tm ?? (()=>{const x=nebTm(p.seq,tmOpts());return x&&!x.tooMany?Math.round(x.mean*10)/10:'';})();
-    rows.push([p.name,p.seq,(p.seq||'').length,t||'',gcPct(p.seq||''),p.status||'available',p.loc||'',p.origin||'',p.note||'']);
+    rows.push([p.name,p.seq,(p.seq||'').length,t||'',gcPct(p.seq||''),p.status||'available',p.loc||'',p.project||'',p.origin||'']);
   }
   download(xlsxBlob('Inventory',rows),'primer_inventory.xlsx');
 };
@@ -2463,10 +2470,10 @@ const COLPAT=[
   ['status', /^(status|stato)\b/],
   ['loc',    /^(location|position|posizione|box|freezer)\b/],
   ['origin', /^(source|origin|origine|file)\b/],
-  ['note',   /^(notes?|nota|commenti?|comments?)\b/],
+  ['project',/^(project|progetto)\b/],
   ['added',  /^(added|aggiunto)\b/],
   ['upd',    /^(updated|aggiornato)\b/],
-  ['skip',   /^(nt|bp|length|lunghezza|gc|scale|scala|purification|purificazione)\b|%\s*gc|gc\s*%/]
+  ['skip',   /^(nt|bp|length|lunghezza|gc|scale|scala|purification|purificazione|notes?|nota|commenti?|comments?)\b|%\s*gc|gc\s*%/]
 ];
 /** Cerca una riga di intestazione e ne ricava la mappa delle colonne. */
 function detectHeader(rows){
@@ -2495,7 +2502,7 @@ function nameScore(t){
   if(/\d/.test(t)) s+=2;
   if(t.length>=3 && t.length<=40) s+=1;
   if(/\d\s*(nmol|pmol|µ|u)?(m|l|g)\b|nmol|pmol|scala|scale/i.test(t)) s-=4;
-  if(/^(tm|gc|note|notes|nota|n°|#)$/i.test(t)) s-=4;
+  if(/^(tm|gc|note|notes|nota|project|progetto|n°|#)$/i.test(t)) s-=4;
   return s;
 }
 
@@ -2530,24 +2537,22 @@ function parseInvRow(row, hdr){
   let tm=null;
   if(col && col.tm!==undefined){ const x=num(txt(col.tm)); if(x!==null && x>20 && x<100) tm=x; }
 
-  // colonne già interpretate: non devono finire fra le note
+  // colonne già interpretate: non vanno riesaminate
   const usate=new Set([ci,ni]);
   if(col) for(const k in col) usate.add(col[k]);
   if(hdr && hdr.skip) for(const c of hdr.skip) usate.add(c);
 
-  const notes=[];
-  if(col && col.note!==undefined && txt(col.note)) notes.push(txt(col.note));
-  for(let i=0;i<row.length;i++){
+  // Le colonne non riconosciute vengono scartate: le si guarda solo per recuperare il Tm
+  // quando il file non ha intestazione. Prima finivano nelle note, ed e' cosi' che
+  // l'inventario si era riempito di "GC 43%".
+  if(tm===null) for(let i=0;i<row.length;i++){
     if(usate.has(i)) continue;
     const q=txt(i); if(!q) continue;
     const x=num(q);
-    if(/^[\d.,]+%?$/.test(q) && x!==null){
-      if(tm===null && x>40 && x<80 && !/%/.test(q)){tm=x;continue;}
-      notes.push('GC '+Math.round(x<=1?x*100:x)+'%'); continue;
-    }
-    notes.push(q);
+    if(/^[\d.,]+$/.test(q) && x!==null && x>40 && x<80){ tm=x; break; }
   }
-  return {name, seq, tm, note:notes.join('; '),
+  return {name, seq, tm,
+    project: col&&col.project!==undefined ? txt(col.project) : '',
     status: col&&col.status!==undefined ? normStatus(txt(col.status)) : '',
     loc:    col&&col.loc!==undefined    ? txt(col.loc)    : '',
     srcCol: col&&col.origin!==undefined ? txt(col.origin) : '',
@@ -2598,7 +2603,7 @@ function invApply(lista){
   INV_UNDO=JSON.parse(JSON.stringify(INV));
   const oggi=new Date().toISOString().slice(0,10);
   lista.forEach((p,i)=>INV.push({id:'i'+Date.now()+'_'+i, name:p.name, seq:p.seq, tm:p.tm,
-    note:p.note||'', origin:p.origin, status:p.status||'available', loc:p.loc||'',
+    project:p.project||'', origin:p.origin, status:p.status||'available', loc:p.loc||'',
     added:p.added||oggi, upd:p.upd||nowStamp()}));
   invSave(); renderInv();
   $('#invUndo').style.display=lista.length?'':'none';
@@ -2728,14 +2733,14 @@ function sharedRead(rows){
   for(let i=hdr?hdr.row+1:0;i<rows.length;i++){
     const p=parseInvRow(rows[i],hdr); if(!p) continue;
     out.push({name:p.name, seq:p.seq, tm:p.tm, status:p.status||'available',
-      loc:p.loc||'', origin:p.srcCol||'', note:p.note||'', added:p.added||'', upd:p.upd||''});
+      loc:p.loc||'', origin:p.srcCol||'', project:p.project||'', added:p.added||'', upd:p.upd||''});
   }
   return out;
 }
 function sharedRows(list){
-  const rows=[['Name','Sequence','Tm','Status','Location','Source','Notes','Added','Updated']];
+  const rows=[['Name','Sequence','Tm','Status','Location','Project','Source','Added','Updated']];
   for(const p of list) rows.push([p.name, p.seq, (p.tm==null?'':p.tm), p.status||'available',
-    p.loc||'', p.origin||'', p.note||'', p.added||'', p.upd||'']);
+    p.loc||'', p.project||'', p.origin||'', p.added||'', p.upd||'']);
   return rows;
 }
 
@@ -2768,7 +2773,7 @@ async function syncRun(interattivo){
       const o1=(gia.origin||""), o2=(p.origin||"");
       if(o2 && !o1.split(" / ").includes(o2)) gia.origin=o1? o1+" / "+o2 : o2;
       if(!gia.loc && p.loc) gia.loc=p.loc;
-      if(!gia.note && p.note) gia.note=p.note;
+      if(!gia.project && p.project) gia.project=p.project;
       if(gia.tm==null && p.tm!=null) gia.tm=p.tm;
       uniti++;
     }
@@ -2784,10 +2789,10 @@ async function syncRun(interattivo){
       }
       const lo=lp.upd||'', ro=rp.upd||'';
       const diverso = (rp.status||'available')!==(lp.status||'available')
-        || (rp.loc||'')!==(lp.loc||'') || (rp.note||'')!==(lp.note||'');
+        || (rp.loc||'')!==(lp.loc||'') || (rp.project||'')!==(lp.project||'');
       if(diverso){
         if(lo>ro){ modificati++; }
-        else { lp.status=rp.status; lp.loc=rp.loc; lp.note=rp.note; if(rp.tm!=null)lp.tm=rp.tm;
+        else { lp.status=rp.status; lp.loc=rp.loc; lp.project=rp.project; if(rp.tm!=null)lp.tm=rp.tm;
                if(ro) lp.upd=ro; aggiornati++; }
       }
       locali.push(lp); finale.push(lp);
@@ -2796,7 +2801,7 @@ async function syncRun(interattivo){
       if(L.has(k)) continue;
       if(prima.has(k)){ cancellati++; continue; }     // cancellato qui: esce dal file
       const nuovo={id:'r'+Date.now()+'_'+locali.length, name:rp.name, seq:rp.seq, tm:rp.tm,
-        note:rp.note||'', origin:rp.origin||'shared file', status:rp.status||'available',
+        project:rp.project||'', origin:rp.origin||'shared file', status:rp.status||'available',
         loc:rp.loc||'', added:rp.added||'', upd:rp.upd||''};
       locali.push(nuovo); finale.push(nuovo); arrivati++;
     }
